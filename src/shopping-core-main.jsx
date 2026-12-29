@@ -69,9 +69,9 @@ function App(){
   <header className="sc-header">
    <a className="sc-brand" href="../Core.html"><img src={LOGO}/><span><b>Trusted Circle</b><small>SHOPPING CORE</small></span></a>
    <nav className="sc-nav">
-    {menus.map(m=><div className="sc-nav-group" key={m.label}>
-     <button className={'sc-nav-trigger '+(m.items.some(x=>x[1]===active)?'active':'')} onClick={()=>setOpenMenu(openMenu===m.label?'':m.label)}><m.icon size={15}/>{m.label}<ChevronDown size={13}/></button>
-     {openMenu===m.label&&<div className="sc-dropdown">{m.items.map(([label,key])=><button key={key} className={active===key?'selected':''} onClick={()=>{setActive(key);setOpenMenu('')}}>{label}<ChevronRight size={13}/></button>)}</div>}
+    {menus.map(m=><div className="sc-nav-group" key={m.label} onMouseEnter={()=>setOpenMenu(m.label)} onMouseLeave={()=>setOpenMenu('')} onFocus={()=>setOpenMenu(m.label)}>
+     <button type="button" aria-haspopup="true" aria-expanded={openMenu===m.label} className={'sc-nav-trigger '+(m.items.some(x=>x[1]===active)?'active':'')} onClick={()=>setOpenMenu(openMenu===m.label?'':m.label)}><m.icon size={15}/>{m.label}<ChevronDown size={13}/></button>
+     {openMenu===m.label&&<div className="sc-dropdown" role="menu">{m.items.map(([label,key],index)=><button type="button" role="menuitem" key={key} className={active===key?'selected':''} onClick={()=>{setActive(key);setOpenMenu('')}}><span className="sc-dropdown-index">{String(index+1).padStart(2,'0')}</span><span className="sc-dropdown-label">{label}</span><ChevronRight size={13}/></button>)}</div>}
     </div>)}
    </nav>
    <div className="sc-header-right"><span className="sc-live"><i/> CORE CONNECTED</span><button className="sc-owner" onClick={()=>setModal({type:'profile'})}>{String(user?.name||user?.Name||'Owner').slice(0,1).toUpperCase()}</button><button className="sc-logout" onClick={logout}><LogOut size={15}/> Exit</button></div>
