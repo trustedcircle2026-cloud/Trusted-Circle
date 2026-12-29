@@ -10,91 +10,9 @@
   <meta http-equiv="Expires" content="0" />
   <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/trustedcircle2026-cloud/Trusted-Circle/main/Logo%20new.jpg" />
   <title>Trusted Circle | Core</title>
-  <style>
-    :root{color-scheme:light;--ink:#18231f;--muted:#77817b;--line:#e7ebe6;--green:#174b3b;--green2:#236b50;--orange:#e78a43;--paper:#f7f8f5;--white:#fff}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    .shell{min-height:100vh;display:grid;grid-template-columns:minmax(320px,1.02fr) minmax(420px,.98fr);max-width:1600px;margin:auto}
-    .story{position:relative;overflow:hidden;background:#153e32;color:#fff;padding:54px clamp(32px,6vw,92px);display:flex;flex-direction:column;justify-content:space-between;min-height:100vh}
-    .story:before,.story:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.09);border-radius:50%;pointer-events:none}
-    .story:before{width:620px;height:620px;right:-240px;top:14%}
-    .story:after{width:430px;height:430px;right:-145px;top:25%}
-    .brand,.story-copy,.story-foot{position:relative;z-index:1}
-    .brand{display:flex;align-items:center;gap:13px;font-weight:750;letter-spacing:-.03em;font-size:19px}
-    .brand-mark{width:42px;height:42px;border:1.5px solid rgba(255,255,255,.8);border-radius:50%;display:grid;place-items:center;position:relative}
-    .brand-mark:before{content:"";width:17px;height:17px;border:2px solid #e99a58;border-radius:50%;border-right-color:transparent;transform:rotate(-35deg)}
-    .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.19em;color:#b6c9bf;font-weight:750}
-    h1{font-size:clamp(42px,5vw,70px);line-height:1.02;letter-spacing:-.065em;margin:20px 0 22px;max-width:620px;font-weight:650}
-    .story-copy p{max-width:470px;color:#c5d4cc;font-size:16px;line-height:1.8;margin:0}
-    .orbit{margin:48px 0 35px;max-width:480px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-    .orbit-item{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);border-radius:15px;padding:15px 12px;backdrop-filter:blur(8px)}
-    .orbit-item strong{display:block;font-size:13px;font-weight:650;margin-bottom:5px}
-    .orbit-item span{font-size:11px;color:#b7c9c0}
-    .story-foot{font-size:11px;color:#a9beb3;letter-spacing:.04em}
-    .main{display:flex;align-items:center;justify-content:center;padding:48px clamp(24px,6vw,88px);background:var(--paper)}
-    .panel{width:100%;max-width:440px}
-    .mobile-brand{display:none;color:var(--green);font-weight:800;align-items:center;gap:10px;margin-bottom:48px}
-    .mobile-brand .brand-mark{border-color:#245a46}
-    .mobile-brand .brand-mark:before{border-color:#e78a43;border-right-color:transparent}
-    .panel-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--green2);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-    .status-dot{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(231,138,67,.12)}
-    h2{font-size:34px;letter-spacing:-.045em;margin:15px 0 10px;font-weight:700}
-    .intro{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 30px}
-    .access-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 16px 45px rgba(23,49,38,.055)}
-    .lock-icon{width:42px;height:42px;border-radius:13px;background:#edf4ef;color:var(--green);display:grid;place-items:center;margin-bottom:18px}
-    .lock-icon svg{width:20px;height:20px}
-    .access-card h3{font-size:16px;margin:0 0 8px;letter-spacing:-.02em}
-    .access-card p{font-size:13px;color:var(--muted);line-height:1.65;margin:0}
-    .notice{display:flex;gap:11px;margin-top:18px;padding:14px 15px;border:1px solid #f1dfcf;background:#fff9f3;border-radius:13px;color:#80552f;font-size:12px;line-height:1.6}
-    .notice svg{width:16px;height:16px;flex:0 0 auto;margin-top:1px}
-    .security{display:flex;align-items:center;gap:8px;color:#849089;font-size:11px;margin-top:25px}
-    .security svg{width:14px;height:14px;color:var(--green2)}
-    .footnote{margin-top:42px;padding-top:18px;border-top:1px solid var(--line);font-size:11px;color:#929b95;display:flex;justify-content:space-between;gap:12px}
-    @media(max-width:900px){.shell{grid-template-columns:1fr}.story{min-height:auto;padding:28px 30px 32px}.story-copy{padding:65px 0 10px}.story-copy h1{font-size:48px}.orbit{margin:28px 0 32px}.story-foot{display:none}.main{padding:50px 24px 60px}.panel{max-width:480px}}
-    @media(max-width:520px){.story{padding:24px 22px 28px}.story-copy{padding:55px 0 0}.story-copy h1{font-size:42px}.story-copy p{font-size:14px}.orbit{grid-template-columns:1fr 1fr}.orbit-item:last-child{grid-column:span 2}.main{padding:38px 20px 48px}.mobile-brand{display:flex}.panel h2{font-size:30px}.access-card{padding:21px}.footnote{flex-direction:column}}
-  </style>
 </head>
-<body>
-  <div class="shell">
-    <aside class="story" aria-label="Trusted Circle Core introduction">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Trusted Circle</span></div>
-      <div class="story-copy">
-        <div class="eyebrow">Private executive workspace</div>
-        <h1>One circle.<br />A clearer view<br />of everything.</h1>
-        <p>Trusted Circle Core is the central command workspace for group oversight, financial visibility and controlled operations across the business.</p>
-        <div class="orbit" aria-label="Core capabilities">
-          <div class="orbit-item"><strong>One view</strong><span>Group performance</span></div>
-          <div class="orbit-item"><strong>In control</strong><span>Owner-led approvals</span></div>
-          <div class="orbit-item"><strong>Connected</strong><span>Business systems</span></div>
-        </div>
-      </div>
-      <div class="story-foot">TRUSTED CIRCLE CORE &nbsp;·&nbsp; PRIVATE BY DESIGN</div>
-    </aside>
-    <main class="main">
-      <section class="panel" aria-labelledby="welcome-title">
-        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true"></span><span>Trusted Circle</span></div>
-        <div class="panel-kicker"><span class="status-dot"></span> Super Owner access</div>
-        <h2 id="welcome-title">Welcome to Core</h2>
-        <p class="intro">A dedicated executive workspace for the Trusted Circle group. Access is restricted to the provisioned Super Owner.</p>
-        <div class="access-card">
-          <div class="lock-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/><path d="M12 14v3"/></svg>
-          </div>
-          <h3>Secure access is being provisioned</h3>
-          <p>The Core sign-in service and owner account have not been connected yet. This page does not collect or transmit passwords. Once the authentication backend is configured, the secure sign-in flow will be enabled here.</p>
-        </div>
-        <div class="notice" role="status">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
-          <span><strong>Setup status:</strong> Core interface entry is created. Owner authentication, MFA, data connections and audit services are the next implementation steps.</span>
-        </div>
-        <div class="security">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-          Restricted owner workspace · No public registration
-        </div>
-        <div class="footnote"><span>© <span id="year"></span> Trusted Circle</span><span>CORE · FOUNDATION RELEASE</span></div>
-      </section>
-    </main>
-  </div>
-  <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<body class="trusted-circle-core">
+  <div id="root"></div>
+  <script type="module" src="./src/core-main.jsx"></script>
 </body>
 </html>
