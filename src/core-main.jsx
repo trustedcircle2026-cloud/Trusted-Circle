@@ -56,6 +56,12 @@ function CoreApp(){
   return()=>{cancelled=true}
  },[])
  useEffect(()=>{
+  if(!token||!['Integrations & Health','Core Settings'].includes(active))return
+  let cancelled=false;setSetupLoading(true)
+  coreApi.setupChecklist(token).then(r=>{if(!cancelled)setSetupItems(r.items||[])}).catch(e=>{if(!cancelled)setRegistryError(e.message||'Unable to load setup checklist.')}).finally(()=>{if(!cancelled)setSetupLoading(false)})
+  return()=>{cancelled=true}
+ },[token,active])
+ useEffect(()=>{
   if(!token||!['Finance & Treasury','Approval Centre','Analytics & Reports','Risk & Compliance','Integrations & Health','Business Management'].includes(active))return
   const key=active==='Finance & Treasury'||active==='Analytics & Reports'?'FINANCIAL_SNAPSHOTS':active==='Approval Centre'?'APPROVALS':active==='Risk & Compliance'?'AUDIT':active==='Integrations & Health'?'INTEGRATIONS':'BUSINESSES'
   let cancelled=false;setRegistryLoading(true);setRegistryError('')
@@ -95,7 +101,7 @@ function CoreApp(){
     {active==='Finance & Treasury'&&<FinancePage rows={registry} loading={registryLoading} error={registryError} />}
     {active==='People & Access'&&<PeoplePage user={user} />}
     {active==='Operations'&&<OperationsPage dashboard={dashboard} />}
-    {active==='Approval Centre'&&<ApprovalPage rows={registry} loading={registryLoading} error={registryError} token={token} onReviewed={refresh} />}
+    {active==='Approval Centre'&&<ApprovalPage rows={registry} loading={registryLoading} error={registryError} token={token} onReviewed={async()=>{const r=await coreApi.registry(token,'APPROVALS');setRegistry(r.rows||[]);await refresh()}} />}
     {active==='Analytics & Reports'&&<AnalyticsPage rows={registry} metrics={metrics} loading={registryLoading} error={registryError} />}
     {active==='Risk & Compliance'&&<AuditPage rows={registry} loading={registryLoading} error={registryError} />}
     {active==='Integrations & Health'&&<IntegrationPage rows={registry} loading={registryLoading} error={registryError} setupItems={setupItems} setupLoading={setupLoading} />}
