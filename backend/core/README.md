@@ -82,3 +82,21 @@ The deployment workflow injects this public endpoint URL at build time. It is no
 - Core audit logs are append-only through this application, but Google Sheets is not tamper-proof immutable storage. Use a dedicated audit datastore if regulatory-grade immutability is required.
 - This stage provisions registry and management foundations only. Business connectors, financial synchronization, approval execution and source-system write operations are later stages.
 - After changing Apps Script code, deploy a new version of the Core Web App.
+
+## Stage 2 management functions added
+
+The current Core source now includes authenticated management endpoints:
+
+- `coreSetupChecklist`: reports which Core prerequisites and connector setup steps remain pending.
+- `coreUpdateBusiness`: updates business registry metadata and records an audit event.
+- `coreReviewApproval`: records an owner approval/rejection decision with a mandatory reason and approval-history/audit entries. This is a governance decision only; it does **not** execute the underlying payment, wallet or source-system action.
+- `coreMarkNotificationRead`: marks a Core notification as read and records an audit event.
+- `coreRegistry`: supports business, integration, approval, financial snapshot, audit, sync log, notification and permission registries.
+
+### Apply the backend update
+
+If a Core Apps Script deployment already exists, copy the updated `.gs` files from this folder into that Apps Script project, save, then Deploy → Manage deployments → Edit → New version → Deploy. Keep the same Web App URL if editing the existing deployment. The frontend cannot use these new actions until the updated Apps Script version is deployed.
+
+### Connector activation boundary
+
+The configuration checklist can show pending prerequisites, but it does not magically connect the seven source applications. Each connector needs its own verified source API contract, authentication method, read/write permissions, field mapping, idempotency strategy, timeout/retry policy and test evidence. Until that adapter is built and tested, its status must remain `NOT_CONFIGURED` and Core must not display fabricated balances or execute external transactions.
