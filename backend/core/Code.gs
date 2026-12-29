@@ -16,6 +16,7 @@ function doPost(e) {
       case 'coreVerifyOtp': result=coreVerifyOtp_(input); break;
       case 'coreDashboard': result=coreDashboard_(input); break;
       case 'coreShoppingSnapshot': result=coreShoppingSnapshot_(input); break;
+      case 'coreMoneyWalletData': result=coreMoneyWalletData_(input); break;
       case 'coreShoppingAdmin': result=coreShoppingAdmin_(input); break;
       case 'coreRegistry': result=coreRegistry_(input); break;
       case 'coreSetupChecklist': coreAuthenticate_(input.token); result={items:coreSetupChecklist_()}; break;
