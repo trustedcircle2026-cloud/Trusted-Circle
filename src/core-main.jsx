@@ -35,7 +35,6 @@ function CoreApp(){
    const admin=result&&(result.owner||result.admin)
    if(!admin)throw new Error('Session validation failed.')
    setUser(admin);sessionStorage.setItem(USER_KEY,JSON.stringify(admin));setDashboard(result);setLastChecked(new Date().toLocaleTimeString())
-   try{const summary=await coreApi.dashboard(session);setDashboard(summary);setUser(summary.owner||summary.admin||account);sessionStorage.setItem(USER_KEY,JSON.stringify(summary.owner||summary.admin||account))}catch{}
   }catch(e){
    if(cancelled)return
    sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(USER_KEY);setToken('');setUser(null)
@@ -54,12 +53,13 @@ function CoreApp(){
    if(!session)throw new Error('Authentication service did not return a valid session.')
    sessionStorage.setItem(SESSION_KEY,session);sessionStorage.setItem(USER_KEY,JSON.stringify(account))
    setToken(session);setUser(account);setPassword('');setNotice('Administrator sign-in successful.');setLastChecked(new Date().toLocaleTimeString())
+   try{const summary=await coreApi.dashboard(session);setDashboard(summary);setUser(summary.owner||summary.admin||account);sessionStorage.setItem(USER_KEY,JSON.stringify(summary.owner||summary.admin||account))}catch{}
   }catch(e){setError(e&&e.message||'Unable to sign in. Please try again.')}
   finally{setLoading(false)}
  }
  async function signOut(){
   const current=token
-  localStorage.removeItem(SESSION_KEY);localStorage.removeItem(USER_KEY)
+  sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(USER_KEY)
   setToken('');setUser(null);setActive('Command Centre');setNotice('')
   if(current){try{await coreApi.logout(current)}catch{}}
  }
