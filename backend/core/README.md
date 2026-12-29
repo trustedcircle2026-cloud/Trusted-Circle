@@ -1,0 +1,83 @@
+# Trusted Circle Core — Stage 1 backend
+
+This folder is the standalone Apps Script backend source for the Core executive workspace.
+
+## What this backend does
+
+- Creates a dedicated Core spreadsheet schema, separate from the Shopping/ERP operational spreadsheet.
+- Uses the existing Trusted Circle Admin API to verify the existing Admin email/password. Do not copy the Admin password into this project.
+- Issues a separate Core session after successful owner authentication.
+- Stores only a SHA-256 hash of each Core session token.
+- Restricts sign-in to the configured Super Owner email.
+- Applies a five-failed-attempt / 15-minute sign-in throttle.
+- Seeds the initial business registry and owner permissions.
+- Provides Core dashboard, registry, audit, session and health API actions.
+
+## 1. Create the Core spreadsheet
+
+Create a new Google Sheet named **Trusted Circle Core Database**. Copy its spreadsheet ID from its URL.
+
+## 2. Create a standalone Apps Script project
+
+1. Open https://script.google.com/.
+2. Create a new standalone project named **Trusted Circle Core API**.
+3. Add every .gs file from this folder to the same Apps Script project.
+4. In Project Settings → Script Properties, add:
+
+| Property | Value |
+|---|---|
+| CORE_SPREADSHEET_ID | ID of the new Core spreadsheet |
+| CORE_AUTH_API_URL | Existing Trusted Circle Admin Apps Script Web App URL ending in /exec |
+| CORE_OWNER_EMAIL | The same administrator email already configured in the Admin backend |
+| CORE_SESSION_TTL_SECONDS | 3600 |
+
+The existing Admin API URL is the API_BASE value in src/api.js. Do not put the Admin password in Core Script Properties.
+
+## 3. Initialize the Core database
+
+1. In the Apps Script editor, select and run setupCore.
+2. Approve the requested Google Sheets permissions.
+3. Confirm that the Core spreadsheet contains these tabs:
+
+- CoreUsers
+- CoreSessions
+- BusinessRegistry
+- IntegrationRegistry
+- CorePermissions
+- CoreAuditLogs
+- CoreApprovals
+- CoreApprovalHistory
+- CoreSyncLogs
+- CoreFinancialSnapshots
+- CoreNotifications
+- CoreSettings
+
+The setup seeds seven business areas and marks their connectors NOT_CONFIGURED. It does not invent financial balances or claim that external systems are connected.
+
+## 4. Deploy the Core API
+
+1. Select Deploy → New deployment → Web app.
+2. Execute as Me.
+3. Set access to Anyone so the public web-app endpoint can receive the login request. Access to data is still gated by the existing Admin credential verification and the Core owner session.
+4. Deploy and copy the Web App URL ending in /exec.
+
+The endpoint supports POST JSON actions: coreLogin, coreMe, coreDashboard, coreRegistry, coreRecordAudit, and coreLogout. GET ?action=health returns a non-sensitive health response.
+
+## 5. Connect the Core frontend
+
+In the GitHub repository settings:
+
+1. Open Settings → Secrets and variables → Actions → Variables.
+2. Add repository variable VITE_CORE_API_URL with the deployed Core Web App URL.
+3. Push any small follow-up commit or manually run the Deploy Trusted Circle to GitHub Pages workflow.
+
+The deployment workflow injects this public endpoint URL at build time. It is not a password or secret. If the variable is empty, the frontend temporarily uses the existing Admin API login/session route; once configured, it uses the dedicated Core backend and Core-owned sessions.
+
+## Security and operational notes
+
+- Never commit spreadsheet IDs, credentials, API keys, or session tokens.
+- The Core backend calls the existing Admin API server-to-server for password verification and revokes the temporary delegated Admin session after issuing its own Core session.
+- Keep the Core spreadsheet restricted to the Super Owner and trusted maintainers. Apps Script web-app access does not grant spreadsheet access.
+- Core audit logs are append-only through this application, but Google Sheets is not tamper-proof immutable storage. Use a dedicated audit datastore if regulatory-grade immutability is required.
+- This stage provisions registry and management foundations only. Business connectors, financial synchronization, approval execution and source-system write operations are later stages.
+- After changing Apps Script code, deploy a new version of the Core Web App.
