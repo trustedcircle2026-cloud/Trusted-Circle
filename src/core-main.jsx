@@ -36,6 +36,7 @@ function CoreApp(){
  const [error,setError]=useState(''),[notice,setNotice]=useState('')
  const [active,setActive]=useState('Command Centre'),[lastChecked,setLastChecked]=useState('')
  const [openMenu,setOpenMenu]=useState('')
+ const [profileOpen,setProfileOpen]=useState(false)
  const [dashboard,setDashboard]=useState(null),[loginStep,setLoginStep]=useState('credentials'),[challengeId,setChallengeId]=useState(''),[otp,setOtp]=useState('')
  const [registry,setRegistry]=useState([]),[registryLoading,setRegistryLoading]=useState(false),[registryError,setRegistryError]=useState('')
  const [query,setQuery]=useState(''),[selectedBusiness,setSelectedBusiness]=useState(null)
@@ -81,18 +82,21 @@ function CoreApp(){
  const businesses=(dashboard?.businesses||units.map(u=>({BusinessID:u.id,BusinessName:u.name,BusinessType:u.tag,Status:'REGISTERED'}))).filter(b=>visibleIds.includes(String(b.BusinessID||'')))
  const integrations=(dashboard?.integrations||[]).filter(x=>visibleIds.includes(String(x.BusinessID||'')))
  const metrics=dashboard?.metrics||{}
- const choose=(name)=>{setActive(name);setSelectedBusiness(null);setQuery('');setOpenMenu('')}
+ const choose=(name)=>{setActive(name);setSelectedBusiness(null);setQuery('');setOpenMenu('');setProfileOpen(false)}
  return <div className="core-app core-app-topnav">
   <main className="core-main">
    <header className="core-topbar core-topbar-nav">
     <a className="core-brand core-header-brand" href="./Core.html"><img src={LOGO} alt="Trusted Circle"/><span><strong>Trusted Circle</strong><small>CORE WORKSPACE</small></span></a>
-    <nav className="core-header-menu" aria-label="Main navigation">
+    <nav className="core-header-menu" aria-label="Main navigation" onMouseLeave={()=>setOpenMenu('')}>
      {navGroups.map(group=><div className={'core-menu-group '+(group.items.includes(active)?'has-active':'')} key={group.label}>
-      <button className={'core-menu-trigger '+(group.items.includes(active)?'active':'')} aria-expanded={openMenu===group.label} onClick={()=>setOpenMenu(openMenu===group.label?'':group.label)}><span>{group.icon}</span>{group.label}<i className="core-menu-chevron">⌄</i></button>
-      {openMenu===group.label&&<div className="core-menu-dropdown">{group.items.map(item=><button key={item} className={'core-menu-option '+(active===item?'selected':'')} onClick={()=>choose(item)}><span>{navIcons[nav.indexOf(item)]}</span><span><strong>{item}</strong><small>{descriptions[item]}</small></span>{item==='Approval Centre'&&Number(metrics.pendingApprovals)>0&&<b>{metrics.pendingApprovals}</b>}</button>)}</div>}
+      <button className={'core-menu-trigger '+(group.items.includes(active)?'active':'')} aria-expanded={openMenu===group.label} onMouseEnter={()=>setOpenMenu(group.label)} onFocus={()=>setOpenMenu(group.label)} onClick={()=>setOpenMenu(openMenu===group.label?'':group.label)}>{group.label}<i className="core-menu-chevron">⌄</i></button>
+      {openMenu===group.label&&<div className="core-menu-dropdown" onMouseEnter={()=>setOpenMenu(group.label)}>{group.items.map(item=><button key={item} className={'core-menu-option '+(active===item?'selected':'')} onClick={()=>choose(item)}><span><strong>{item}</strong><small>{descriptions[item]}</small></span>{item==='Approval Centre'&&Number(metrics.pendingApprovals)>0&&<b>{metrics.pendingApprovals}</b>}</button>)}</div>}
      </div>)}
     </nav>
-    <div className="core-top-actions"><button className="core-refresh" onClick={refresh} disabled={refreshing}>{refreshing?'Refreshing…':'↻ Refresh'}</button><div className="core-top-user"><span className="core-live-dot"></span><span>Super Owner</span><b>{String(user.name||user.Name||user.email||'A').charAt(0).toUpperCase()}</b></div><button className="core-logout core-header-logout" onClick={signOut} title="Sign out">↗</button></div>
+    <div className="core-top-actions"><button className="core-refresh" onClick={refresh} disabled={refreshing}>{refreshing?'Refreshing…':'Refresh'}</button><div className="core-profile-wrap">
+      <button className={'core-profile-trigger '+(profileOpen?'open':'')} aria-label="Open profile menu" aria-expanded={profileOpen} onClick={()=>{setProfileOpen(!profileOpen);setOpenMenu('')}}><span className="core-live-dot"></span><span className="core-profile-role">Super Owner</span><b>{String(user.name||user.Name||user.email||'A').charAt(0).toUpperCase()}</b><i>⌄</i></button>
+      {profileOpen&&<div className="core-profile-dropdown"><div className="core-profile-summary"><strong>{user.name||user.Name||'Super Owner'}</strong><small>{user.email||user.Email||'Authenticated owner account'}</small></div><button onClick={signOut}>Sign out</button></div>}
+    </div></div>
    </header>
    <section className="core-content">
     <div className="core-welcome"><div><div className="core-eyebrow">PRIVATE EXECUTIVE WORKSPACE</div><h1>{active==='Command Centre'?'Good to have you back.':active}</h1><p>{descriptions[active]}</p></div><div className="core-date"><span>ACCESS STATUS</span><strong><i></i> Secure session active</strong><small>{lastChecked?'Verified '+lastChecked:'Administrator authenticated'}</small></div></div>
