@@ -4,21 +4,22 @@ function doGet(e) {
     var action=String(e&&e.parameter&&e.parameter.action||'health');
     if(action==='health') return coreJson_({ok:true,data:{service:CORE_CONFIG.APP_NAME,status:'ok',version:CORE_CONFIG.VERSION}});
     return coreJson_({ok:false,error:{message:'Use POST for Core API actions.'}});
-  } catch(error) {
-    return coreJson_({ok:false,error:{message:String(error&&error.message||error)}});
-  }
+  } catch(error) { return coreJson_({ok:false,error:{message:String(error&&error.message||error)}}); }
 }
 function doPost(e) {
   try {
     var body=e&&e.postData?String(e.postData.contents||''):'';
     var input=body?JSON.parse(body):(e&&e.parameter||{});
-    var action=String(input.action||'');
-    var result;
+    var result,action=String(input.action||'');
     switch(action) {
       case 'coreLogin': result=coreLogin_(input); break;
       case 'coreVerifyOtp': result=coreVerifyOtp_(input); break;
       case 'coreDashboard': result=coreDashboard_(input); break;
       case 'coreRegistry': result=coreRegistry_(input); break;
+      case 'coreSetupChecklist': coreAuthenticate_(input.token); result={items:coreSetupChecklist_()}; break;
+      case 'coreUpdateBusiness': result=coreUpdateBusiness_(input); break;
+      case 'coreReviewApproval': result=coreReviewApproval_(input); break;
+      case 'coreMarkNotificationRead': result=coreMarkNotificationRead_(input); break;
       case 'coreRecordAudit': result=coreRecordAudit_(input); break;
       case 'coreLogout': result=coreLogout_(input.token); break;
       case 'coreMe':
