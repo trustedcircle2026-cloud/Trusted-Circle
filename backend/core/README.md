@@ -41,6 +41,7 @@ The existing Admin API URL is the API_BASE value in src/api.js. Do not put the A
 
 - CoreUsers
 - CoreSessions
+- CoreLoginChallenges
 - BusinessRegistry
 - IntegrationRegistry
 - CorePermissions
@@ -71,7 +72,7 @@ In the GitHub repository settings:
 2. Add repository variable VITE_CORE_API_URL with the deployed Core Web App URL.
 3. Push any small follow-up commit or manually run the Deploy Trusted Circle to GitHub Pages workflow.
 
-The deployment workflow injects this public endpoint URL at build time. It is not a password or secret. If the variable is empty, the frontend temporarily uses the existing Admin API login/session route; once configured, it uses the dedicated Core backend and Core-owned sessions.
+The deployment workflow injects this public endpoint URL at build time. It is not a password or secret. If the variable is empty, the frontend temporarily uses the existing Admin API login/session route without the Core email OTP step. Once configured, it uses the dedicated Core backend, Admin-password verification, email OTP second factor and Core-owned sessions.
 
 ## Security and operational notes
 
