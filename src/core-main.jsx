@@ -8,12 +8,7 @@ const ADMIN_EMAIL='trustedcircle2026@gmail.com'
 const LOGO='https://raw.githubusercontent.com/trustedcircle2026-cloud/Trusted-Circle/main/Logo%20new.jpg'
 const units=[
  {id:'SHOPPING',name:'Shopping & Gift Vouchers',detail:'Orders, customers, vouchers and collections',tag:'Commerce',mark:'S'},
- {id:'MONEY_WALLET',name:'Money Wallet',detail:'Funding, withdrawals and wallet ledger',tag:'Wallet',mark:'W'},
- {id:'CASHBACK_WALLET',name:'Cashback Wallet',detail:'Cashback balances and redemption requests',tag:'Wallet',mark:'C'},
- {id:'BOOKS',name:'Books & Accounting',detail:'Accounts, income, expenses and reconciliation',tag:'Finance',mark:'B'},
- {id:'AGENT_BUSINESS',name:'Agent Business',detail:'Agents, clients, policies and receivables',tag:'Business',mark:'A'},
- {id:'OPERATIONS_ERP',name:'Operations ERP',detail:'Operational worklists and administration',tag:'Operations',mark:'O'},
- {id:'TRADERS',name:'Traders',detail:'Trading accounts, capital and performance',tag:'Business',mark:'T'}
+ {id:'MONEY_WALLET',name:'Money Wallet',detail:'Funding, withdrawals and wallet ledger',tag:'Wallet',mark:'W'}
 ]
 const nav=['Command Centre','Business Management','Finance & Treasury','People & Access','Operations','Approval Centre','Analytics & Reports','Risk & Compliance','Integrations & Health','Core Settings']
 const navIcons=['◫','◉','₹','♙','⌘','✓','▥','◇','⌁','⚙']
@@ -80,8 +75,9 @@ function CoreApp(){
  }
  async function signOut(){const current=token;sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(USER_KEY);setToken('');setUser(null);setActive('Command Centre');setNotice('');if(current){try{await coreApi.logout(current)}catch{}}}
  if(!token||!user)return <Login email={email} setEmail={setEmail} password={password} setPassword={setPassword} showPassword={showPassword} setShowPassword={setShowPassword} loading={loading} error={error} onSubmit={signIn} loginStep={loginStep} setLoginStep={setLoginStep} otp={otp} setOtp={setOtp}/>
- const businesses=dashboard?.businesses||units.map(u=>({BusinessID:u.id,BusinessName:u.name,BusinessType:u.tag,Status:'REGISTERED'}))
- const integrations=dashboard?.integrations||[]
+ const visibleIds=units.map(u=>u.id)
+ const businesses=(dashboard?.businesses||units.map(u=>({BusinessID:u.id,BusinessName:u.name,BusinessType:u.tag,Status:'REGISTERED'}))).filter(b=>visibleIds.includes(String(b.BusinessID||'')))
+ const integrations=(dashboard?.integrations||[]).filter(x=>visibleIds.includes(String(x.BusinessID||'')))
  const metrics=dashboard?.metrics||{}
  const choose=(name)=>{setActive(name);setSelectedBusiness(null);setQuery('')}
  return <div className="core-app">
