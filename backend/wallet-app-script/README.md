@@ -108,3 +108,43 @@ Wallet UI:
 `src/pages/WalletServicesPage.jsx`
 
 The existing Shopping Cashback Wallet page is not reused or overwritten.
+
+
+## Trusted Circle Core — read-only Wallet connector
+
+The Core owner workspace can read live wallet balances, wallet transactions, payment-link stock, admin action records, user sessions and audit history through a server-to-server bridge.
+
+### Activate the bridge
+
+1. Copy the latest `backend/wallet-app-script/Code.gs` from this repository into the existing Wallet Apps Script project.
+2. **Do not run `resetWalletBackend()`**. This integration is non-destructive and does not require resetting the Wallet database.
+3. Save and deploy the existing Wallet Web App as a **new version**, keeping its current deployment URL and access settings.
+4. Confirm the Wallet endpoint health check responds with `status:"ok"`.
+
+The new `coreAdminRead` action is protected by the existing `WALLET_ADMIN_KEY` and only permits the named read-only Wallet datasets. Token hashes and OTP/password fields are excluded from its response.
+
+### Configure the Core Apps Script project
+
+In the **Trusted Circle Core API** Apps Script project, open Project Settings → Script Properties and add:
+
+- `CORE_WALLET_API_URL` = the active Wallet Apps Script Web App `/exec` URL
+- `CORE_WALLET_ADMIN_KEY` = the exact existing `WALLET_ADMIN_KEY` value from the Wallet Apps Script project
+
+The key must be copied directly between the two Apps Script property stores. Do not put it in GitHub, frontend environment variables, HTML, or browser storage.
+
+Save the Core project and deploy a **new Web App version**. The Core Apps Script owner must authorise external requests (UrlFetchApp) when prompted.
+
+### Core data views
+
+- Wallet balances: `Wallets`
+- Transactions, deposits and withdrawals: `WalletTransactions`
+- Payment-link stock: `WalletPaymentLinks`
+- Admin email action records: `WalletAdminActions`
+- Audit history: `WalletAuditLogs`
+- Session overview: `WalletSessions`
+
+The Core integration is read-only. Payment verification, wallet credits, withdrawals, payment-link creation/removal and other financial mutations remain controlled by the existing Wallet backend. Core reads the latest 1,000 records per dataset and records each read in Core's own audit log.
+
+### URL verification note
+
+The repository has historically contained more than one Wallet Web App URL in its documentation/source defaults. Use the URL shown under Apps Script → Deploy → Manage deployments for the currently active Wallet Web App; do not assume a URL from an old source constant.
