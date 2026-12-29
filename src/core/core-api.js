@@ -1,0 +1,21 @@
+import {api} from '../api'
+
+const CORE_API_URL=String(import.meta.env.VITE_CORE_API_URL||'').trim()
+
+async function coreRequest(action,params={}){
+ if(!CORE_API_URL)throw new Error('Core backend URL is not configured.')
+ const response=await fetch(CORE_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...params}),credentials:'omit',cache:'no-store'})
+ if(!response.ok)throw new Error('Core API request failed ('+response.status+').')
+ const json=await response.json()
+ if(!json.ok)throw new Error(json.error&&json.error.message||'Core request failed.')
+ return json.data
+}
+export const coreApi={
+ configured:!!CORE_API_URL,
+ login:(email,password)=>CORE_API_URL?coreRequest('coreLogin',{email,password}):api.adminLogin(email,password),
+ dashboard:token=>CORE_API_URL?coreRequest('coreDashboard',{token}):api.adminDashboard(token),
+ me:token=>CORE_API_URL?coreRequest('coreMe',{token}):api.adminDashboard(token).then(result=>result.admin),
+ logout:token=>CORE_API_URL?coreRequest('coreLogout',{token}):api.logout(token),
+ registry:(token,registry)=>coreRequest('coreRegistry',{token,registry}),
+ recordAudit:(token,actionName,entityType='CORE',entityId='',note='')=>coreRequest('coreRecordAudit',{token,actionName,entityType,entityId,note})
+}
