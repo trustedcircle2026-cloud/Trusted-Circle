@@ -1,6 +1,6 @@
 function coreDashboard_(input) {
   var owner=coreAuthenticate_(input.token);
-  var visibleIds={SHOPPING:true,MONEY_WALLET:true};
+  var visibleIds={SHOPPING:true};
   var businesses=coreReadRows_(CORE_CONFIG.SHEETS.BUSINESSES).filter(function(row){return !!visibleIds[String(row.BusinessID||'')];});
   var integrations=coreReadRows_(CORE_CONFIG.SHEETS.INTEGRATIONS).filter(function(row){return !!visibleIds[String(row.BusinessID||'')];});
   var approvals=coreReadRows_(CORE_CONFIG.SHEETS.APPROVALS);
@@ -43,7 +43,7 @@ function coreRegistry_(input) {
   if(!sheet) throw new Error('Unsupported Core registry.');
   var rows=coreReadRows_(sheet);
   if(name==='BUSINESSES'||name==='INTEGRATIONS'){
-    var visible={SHOPPING:true,MONEY_WALLET:true};
+    var visible={SHOPPING:true};
     rows=rows.filter(function(row){return !!visible[String(row.BusinessID||'')];});
   }
   if(name==='AUDIT'||name==='SYNC_LOGS') rows=rows.slice(-250).reverse();
@@ -56,15 +56,13 @@ function coreSetupChecklist_() {
     {id:'CORE_SPREADSHEET_ID',label:'Core database spreadsheet',description:'Dedicated Google Sheet connected to this Apps Script project.',status:props.getProperty('CORE_SPREADSHEET_ID')?'COMPLETE':'PENDING'},
     {id:'CORE_AUTH_API_URL',label:'Existing Admin authentication API',description:'Server-to-server verification endpoint ending in /exec.',status:props.getProperty('CORE_AUTH_API_URL')?'COMPLETE':'PENDING'},
     {id:'CORE_OWNER_EMAIL',label:'Super Owner email',description:'Authorized owner identity for Core access.',status:props.getProperty('CORE_OWNER_EMAIL')?'COMPLETE':'PENDING'},
-    {id:'CORE_WALLET_API_URL',label:'Money Wallet Web App URL',description:'Active Wallet Apps Script /exec URL used by the server-side connector.',status:props.getProperty('CORE_WALLET_API_URL')?'COMPLETE':'PENDING'},
-    {id:'CORE_WALLET_ADMIN_KEY',label:'Money Wallet connector credential',description:'Wallet Admin Key stored only in Core Script Properties.',status:props.getProperty('CORE_WALLET_ADMIN_KEY')?'COMPLETE':'PENDING'},
     {id:'CORE_SESSION_TTL_SECONDS',label:'Session lifetime',description:'Core session expiry policy.',status:'COMPLETE'}
   ];
-  var visible={SHOPPING:true,MONEY_WALLET:true};
+  var visible={SHOPPING:true};
   var businesses=coreReadRows_(CORE_CONFIG.SHEETS.BUSINESSES).filter(function(row){return !!visible[String(row.BusinessID||'')];});
   var integrations=coreReadRows_(CORE_CONFIG.SHEETS.INTEGRATIONS).filter(function(row){return !!visible[String(row.BusinessID||'')];});
-  items.push({id:'BUSINESS_REGISTRY',label:'Two approved business areas registered',description:'Shopping and Money Wallet are the active Core workspaces.',status:businesses.length>=2?'COMPLETE':'PENDING'});
-  items.push({id:'BUSINESS_CONNECTORS',label:'Shopping and Money Wallet connectors configured',description:'Both approved source systems require a reviewed, server-side adapter and authorization.',status:integrations.length===2&&integrations.every(function(x){return String(x.Status).toUpperCase()==='HEALTHY';})?'COMPLETE':'PENDING'});
+  items.push({id:'BUSINESS_REGISTRY',label:'Shopping business workspace registered',description:'Shopping is the active business workspace in Core.',status:businesses.length>=1?'COMPLETE':'PENDING'});
+  items.push({id:'BUSINESS_CONNECTORS',label:'Shopping connector configured',description:'The Shopping source requires a reviewed, server-side adapter and authorization.',status:integrations.length===1&&String(integrations[0].Status).toUpperCase()==='HEALTHY'?'COMPLETE':'PENDING'});
   return items;
 }
 function coreSetupChecklist() {
@@ -215,25 +213,4 @@ function coreShoppingSanitize_(value) {
     return out;
   }
   return value;
-}
-
-/** Secure server-side bridge to the independent Money Wallet Apps Script. */
-function coreMoneyWalletData_(input){
-  var owner=coreAuthenticate_(input.token);
-  var props=coreProperties_();
-  var url=String(props.getProperty('CORE_WALLET_API_URL')||'').trim();
-  var key=String(props.getProperty('CORE_WALLET_ADMIN_KEY')||'').trim();
-  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)) throw new Error('Configure CORE_WALLET_API_URL in Core Apps Script properties with the active Wallet /exec URL.');
-  if(!key) throw new Error('Configure CORE_WALLET_ADMIN_KEY in Core Apps Script properties. Use the existing Wallet Admin Key; never put it in GitHub or the browser.');
-  var table=String(input.table||'').trim();
-  var allowed=['wallets','transactions','paymentLinks','adminActions','audit','users','sessions'];
-  if(allowed.indexOf(table)<0) throw new Error('Unsupported Money Wallet dataset.');
-  var response=UrlFetchApp.fetch(url,{method:'post',contentType:'text/plain;charset=UTF-8',payload:JSON.stringify({action:'coreAdminRead',adminKey:key,table:table}),followRedirects:true,muteHttpExceptions:true});
-  var parsed;
-  try{parsed=JSON.parse(response.getContentText());}catch(e){throw new Error('Wallet source returned an unreadable response. Confirm its latest Web App deployment.');}
-  if(response.getResponseCode()<200||response.getResponseCode()>=300||!parsed||parsed.ok!==true) throw new Error(parsed&&parsed.error||'Wallet source rejected the Core data request.');
-  var integration=coreFindById_(CORE_CONFIG.SHEETS.INTEGRATIONS,'IntegrationID','INT_MONEY_WALLET');
-  if(integration) coreUpdateById_(CORE_CONFIG.SHEETS.INTEGRATIONS,'IntegrationID','INT_MONEY_WALLET',{Status:'HEALTHY',LastHealthCheckAt:new Date().toISOString(),LastError:'',UpdatedAt:new Date().toISOString()});
-  coreAppendAudit_(owner.Email,'MONEY_WALLET_DATA_READ','MONEY_WALLET',table,'SUCCESS',{returned:parsed.data&&parsed.data.returned||0});
-  return parsed.data||{};
 }
