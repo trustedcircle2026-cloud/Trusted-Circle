@@ -30,3 +30,5 @@
 @media(prefers-reduced-motion:reduce){.core-unit-card,.core-stat,.core-info-card,.core-setup-card,.core-approval-list article,.core-date,.core-live-dot,.core-unit-mark{animation:none!important;transition:none!important}}
 
 .core-connector-state{display:flex;align-items:center;gap:12px;margin:12px 0 16px;padding:10px 12px;background:#f7faf7;border:1px solid #e7eee7;border-radius:9px}.core-connector-state small{font-size:9px;color:#849188}.core-approval-list article:hover,.core-business-row:hover{transform:translateY(-1px);box-shadow:0 8px 20px #173f3209}
+
+.core-business-entry{display:flex;align-items:center;gap:10px;border-bottom:1px solid #edf1ee;padding-right:12px}.core-business-entry:last-child{border-bottom:0}.core-business-entry .core-business-row{flex:1;border-bottom:0}.core-business-go{border:1px solid #dce9df;background:#f4faf5;color:#176641;border-radius:7px;padding:8px 15px;font-size:10px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:9px;min-width:68px;justify-content:center}.core-business-go:hover{background:#176641;border-color:#176641;color:#fff}.core-business-go span{font-size:14px}
