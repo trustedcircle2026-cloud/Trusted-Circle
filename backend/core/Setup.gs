@@ -2,6 +2,7 @@
 var CORE_HEADERS = {};
 CORE_HEADERS[CORE_CONFIG.SHEETS.USERS] = ['CoreUserID','Email','DisplayName','Role','Status','CreatedAt','LastLoginAt'];
 CORE_HEADERS[CORE_CONFIG.SHEETS.SESSIONS] = ['SessionID','CoreUserID','TokenHash','ExpiresAt','CreatedAt','LastSeenAt','RevokedAt','Status'];
+CORE_HEADERS.CoreLoginChallenges = ['ChallengeID','Email','DisplayName','OTPHash','ExpiresAt','Attempts','Status','CreatedAt','UsedAt'];
 CORE_HEADERS[CORE_CONFIG.SHEETS.BUSINESSES] = ['BusinessID','BusinessName','BusinessType','Status','Owner','Notes','CreatedAt','UpdatedAt'];
 CORE_HEADERS[CORE_CONFIG.SHEETS.INTEGRATIONS] = ['IntegrationID','BusinessID','IntegrationName','EndpointReference','AuthMode','Status','LastHealthCheckAt','LastSyncAt','LastError','CreatedAt','UpdatedAt'];
 CORE_HEADERS[CORE_CONFIG.SHEETS.PERMISSIONS] = ['PermissionID','Role','Resource','Action','Allowed','UpdatedAt'];
