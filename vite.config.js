@@ -13,6 +13,7 @@ export default defineConfig({
         admin: 'admin.html',
         core: 'Core.html',
         shoppingCore: 'Core/Shoppingcore.html',
+        insuranceCore: 'Core/Insurancecore.html',
         moneyWalletCore: 'Core/Moneywalletcore.html',
         cashbackCore: 'Core/Cashbackcore.html',
         booksCore: 'Core/Bookscore.html',
