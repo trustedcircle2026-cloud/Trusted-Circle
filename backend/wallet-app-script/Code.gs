@@ -114,6 +114,7 @@ function route_(d){
   if(a==='adminAddPaymentLink')return adminAddPaymentLink_(d);
   if(a==='adminAddPaymentLinkBulk')return adminAddPaymentLinkBulk_(d);
   if(a==='adminPaymentStock')return adminPaymentStock_(d);
+  if(a==='coreAdminRead')return coreAdminRead_(d);
   if(a==='adminRemovePaymentLink')return adminRemovePaymentLink_(d);
   throw new Error('Unknown Wallet API action: '+a);
 }
@@ -799,6 +800,38 @@ function adminPaymentStock_(d){
   W.ADD.forEach(a=>summary[String(a)]={denomination:a,available:0,reserved:0,used:0,removed:0});
   links.forEach(x=>{const s=summary[String(Number(x.Denomination))];if(!s)return;if(x.Status==='AVAILABLE')s.available++;else if(x.Status==='RESERVED')s.reserved++;else if(x.Status==='USED')s.used++;else if(x.Status==='REMOVED')s.removed++;});
   return{ok:true,data:{summary:Object.keys(summary).map(k=>summary[k]),links:links.map(x=>({paymentLinkStockId:x.PaymentLinkStockID,denomination:Number(x.Denomination),link:x.Link,label:x.Label||'',status:x.Status,walletTransactionId:x.WalletTransactionID||'',reservedAt:x.ReservedAt||'',expiresAt:x.ExpiresAt||'',usedAt:x.UsedAt||''}))}};
+}
+/** Read-only owner dashboard bridge for Trusted Circle Core. */
+function coreAdminRead_(d){
+  adminReq_(d);
+  const allowed={
+    wallets:W.S.W,
+    transactions:W.S.T,
+    paymentLinks:W.S.P,
+    adminActions:W.S.A,
+    audit:W.S.L,
+    users:W.S.U,
+    sessions:W.S.S
+  };
+  const key=String(d.table||'').trim();
+  const sheet=allowed[key];
+  req_(sheet,'Unsupported Wallet Core dataset.');
+  const source=rows_(sheet);
+  const safe=source.map(row=>{
+    const out=Object.assign({},row);
+    delete out.TokenHash;
+    delete out.AnswerHash;
+    delete out.OTP;
+    delete out.PasswordHash;
+    if(key==='sessions'){delete out.SessionID;delete out.UserID;}
+    return out;
+  });
+  const users={};
+  if(key==='wallets'||key==='transactions'){
+    rows_(W.S.U).forEach(u=>{users[String(u.UserID)]={name:u.Name||'',email:u.Email||''};});
+    safe.forEach(row=>{const u=users[String(row.UserID)]||{};row.UserName=u.name;row.UserEmail=u.email;});
+  }
+  return {ok:true,data:{table:key,rows:safe.slice(-1000).reverse(),total:source.length,returned:Math.min(source.length,1000),generatedAt:now_()}};
 }
 function adminRemovePaymentLink_(d){
   adminReq_(d);const id=clean_(d.paymentLinkStockId,100),x=find_(W.S.P,'PaymentLinkStockID',id);req_(x,'Payment link not found.');req_(x.Status==='AVAILABLE','Only an AVAILABLE payment link can be removed.');
