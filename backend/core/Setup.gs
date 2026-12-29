@@ -45,14 +45,11 @@ function coreSeedBusinesses_() {
   var known = {};
   existing.forEach(function(row) { known[String(row.BusinessID)] = true; });
   var now = new Date().toISOString();
+  // Core currently exposes only the two approved business workspaces.
+  // Existing historical rows are retained in the sheet and are not deleted.
   var units = [
     ['SHOPPING','Shopping & Gift Vouchers','Commerce'],
-    ['MONEY_WALLET','Money Wallet','Wallet'],
-    ['CASHBACK_WALLET','Cashback Wallet','Wallet'],
-    ['BOOKS','Books & Accounting','Finance'],
-    ['AGENT_BUSINESS','Agent Business','Business'],
-    ['OPERATIONS_ERP','Operations ERP','Operations'],
-    ['TRADERS','Traders','Business']
+    ['MONEY_WALLET','Money Wallet','Wallet']
   ];
   units.forEach(function(unit) {
     if (!known[unit[0]]) coreAppendObject_(CORE_CONFIG.SHEETS.BUSINESSES, {
