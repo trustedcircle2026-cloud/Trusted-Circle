@@ -31,7 +31,7 @@ jobs:
 
       - name: Build
         env:
-          VITE_CORE_API_URL: ${{ vars.VITE_CORE_API_URL }}
+          VITE_CORE_API_URL: ${{ vars.VITE_CORE_API_URL || 'https://script.google.com/macros/s/AKfycbyXiiE0nPM-FRVOdsHtyo1Onl-_PMtu0CR-ZElfsaQaMwrj3jb4zg9_cfCtEbX4yjp7Vg/exec' }}
         run: npm run build
 
       - name: Setup Pages
