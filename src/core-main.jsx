@@ -99,9 +99,9 @@ function CoreApp(){
     </div></div>
    </header>
    <section className="core-content">
-    <div className="core-welcome"><div><div className="core-eyebrow">PRIVATE EXECUTIVE WORKSPACE</div><h1>{active==='Command Centre'?'Good to have you back.':active}</h1><p>{descriptions[active]}</p></div><div className="core-date"><span>ACCESS STATUS</span><strong><i></i> Secure session active</strong><small>{lastChecked?'Verified '+lastChecked:'Administrator authenticated'}</small></div></div>
+    <div className="core-utility-head"><div><span>TRUSTED CIRCLE / CORE</span><h1>{active}</h1><p>{active==='Command Centre'?'Live operating picture across the connected business workspace.':descriptions[active]}</p></div><div className="core-session-chip"><i></i><span>Secure session</span><small>{lastChecked?'Checked '+lastChecked:'Authenticated'}</small></div></div>
     {notice&&<div className="core-notice">{notice}<button onClick={()=>setNotice('')}>Dismiss</button></div>}
-    {active==='Command Centre'&&<CommandCentre metrics={metrics} businesses={businesses} integrations={integrations} choose={choose} setSelectedBusiness={setSelectedBusiness} />}
+    {active==='Command Centre'&&<CommandCentre metrics={metrics} businesses={businesses} integrations={integrations} dashboard={dashboard} choose={choose} setSelectedBusiness={setSelectedBusiness} />}
     {active==='Insurance Portals'&&<InsurancePortalsPage />}
     {active==='Business Management'&&<BusinessPage businesses={businesses} integrations={integrations} query={query} setQuery={setQuery} loading={registryLoading} error={registryError} onSelect={setSelectedBusiness} selected={selectedBusiness} token={token} />}
     {active==='Finance & Treasury'&&<FinancePage rows={registry} loading={registryLoading} error={registryError} />}
@@ -128,12 +128,43 @@ function SectionHead({eyebrow,title,detail,action}){return <div className="core-
 function Stat({label,value,detail}){return <article className="core-stat"><span>{label}</span><strong>{value??'—'}</strong><small>{detail}</small></article>}
 function Empty({title='No records available',detail='This section will show records after its source system is connected.'}){return <div className="core-empty"><div>○</div><strong>{title}</strong><p>{detail}</p></div>}
 function Table({columns,rows,empty,loading}){if(loading)return <div className="core-table-state">Loading records…</div>;if(!rows?.length)return <Empty title={empty||'No records yet'}/>;return <div className="core-table-wrap"><table className="core-table"><thead><tr>{columns.map(c=><th key={c.key}>{c.label}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={r.AuditID||r.ApprovalID||r.SnapshotID||r.IntegrationID||r.BusinessID||i}>{columns.map(c=><td key={c.key}>{c.render?c.render(r[c.key],r):r[c.key]??'—'}</td>)}</tr>)}</tbody></table></div>}
-function CommandCentre({metrics,businesses,integrations,choose,setSelectedBusiness}){return <>
- <div className="core-stat-grid"><Stat label="REGISTERED BUSINESSES" value={metrics.registeredBusinesses??businesses.length} detail="Business areas in registry"/><Stat label="HEALTHY CONNECTIONS" value={metrics.healthyIntegrations??0} detail="Verified healthy integrations"/><Stat label="PENDING APPROVALS" value={metrics.pendingApprovals??0} detail="Awaiting owner review"/><Stat label="FINANCIAL SNAPSHOTS" value={metrics.financialSnapshots??0} detail="Imported reporting periods"/></div>
- <SectionHead eyebrow="GROUP OVERVIEW" title="Business systems" detail="Select a business to review its registration and connection readiness." action={<button className="core-text-action" onClick={()=>choose('Business Management')}>Manage registry →</button>}/>
- <div className="core-unit-grid">{units.map((u,i)=>{const b=businesses.find(x=>x.BusinessID===u.id)||{};const con=integrations.find(x=>x.BusinessID===u.id)||{};return <button className="core-unit-card core-unit-button" key={u.id} onClick={()=>{choose('Business Management');setSelectedBusiness(b)}}><div className={'core-unit-mark mark-'+i}>{u.mark}</div><div className="core-unit-tag">{u.tag}</div><h3>{b.BusinessName||u.name}</h3><p>{u.detail}</p><div className="core-unit-foot"><span className={'core-status '+statusClass(con.Status||'NOT_CONFIGURED')}>{String(con.Status||'NOT_CONFIGURED').replace(/_/g,' ')}</span><b>→</b></div></button>})}</div>
- <div className="core-bottom-grid"><article className="core-info-card"><div className="core-info-icon">✓</div><div><span>ACCESS CONTROL</span><h3>Owner-only workspace</h3><p>Core is restricted to the configured Super Owner account. Access events and sensitive actions are intended to be recorded in the Core audit register.</p></div></article><article className="core-info-card"><div className="core-info-icon orange">⌁</div><div><span>INTEGRATION STATUS</span><h3>Connectors awaiting setup</h3><p>Business data is not treated as live until its source connector is configured, authorized and health-checked.</p></div></article></div>
+function CommandCentre({metrics,businesses,integrations,dashboard,choose,setSelectedBusiness}){
+ const approvals=dashboard?.pendingApprovals||[],notifications=dashboard?.notifications||[];
+ const healthy=integrations.filter(x=>String(x.Status||'').toUpperCase()==='HEALTHY').length;
+ const configured=integrations.filter(x=>!['','NOT_CONFIGURED'].includes(String(x.Status||'').toUpperCase())).length;
+ const unread=Number(metrics.unreadNotifications??notifications.length??0);
+ const cards=[
+  {label:'BUSINESS WORKSPACES',value:businesses.length,detail:'Visible in Core registry',tone:'green',action:'Business Management'},
+  {label:'HEALTHY CONNECTIONS',value:healthy,detail:configured+' configured connector(s)',tone:'green',action:'Integrations & Health'},
+  {label:'PENDING APPROVALS',value:metrics.pendingApprovals??approvals.length,detail:'Require owner review',tone:'orange',action:'Approval Centre'},
+  {label:'UNREAD NOTIFICATIONS',value:unread,detail:'Awaiting attention',tone:'orange',action:'Operations'},
+  {label:'FINANCIAL SNAPSHOTS',value:metrics.financialSnapshots??0,detail:'Imported reporting periods',tone:'neutral',action:'Analytics & Reports'},
+  {label:'SETUP ITEMS OPEN',value:metrics.setupItemsPending??'—',detail:'Core configuration checklist',tone:'neutral',action:'Core Settings'}
+ ];
+ return <>
+  <div className="core-dashboard-kpis">{cards.map(c=><button className="core-dashboard-kpi" key={c.label} onClick={()=>choose(c.action)}><span className="core-kpi-label">{c.label}</span><strong>{c.value}</strong><small>{c.detail}</small><i className={'core-kpi-indicator '+c.tone}></i></button>)}</div>
+  <div className="core-dashboard-section-head"><div><span>BUSINESS OVERVIEW</span><h2>Operating workspace</h2><p>Review business access, connector health and owner tasks from one place.</p></div><button onClick={()=>choose('Business Management')}>View business register</button></div>
+  <div className="core-dashboard-main-grid">
+   <section className="core-dashboard-panel core-business-overview"><div className="core-dashboard-panel-head"><div><span>BUSINESS REGISTER</span><h3>Active business</h3></div><b>{businesses.length} workspace(s)</b></div>
+    {businesses.length?businesses.map((business,i)=>{const con=integrations.find(x=>x.BusinessID===business.BusinessID)||{};return <button className="core-dashboard-business-row" key={business.BusinessID||i} onClick={()=>{choose('Business Management');setSelectedBusiness(business)}}><span className="core-dashboard-business-mark">{String(business.BusinessName||'S').slice(0,1).toUpperCase()}</span><span className="core-dashboard-business-copy"><strong>{business.BusinessName||business.BusinessID}</strong><small>{business.BusinessType||'Business workspace'} · {business.BusinessID}</small></span><span className={'core-status '+statusClass(con.Status||'NOT_CONFIGURED')}>{String(con.Status||'NOT_CONFIGURED').replace(/_/g,' ')}</span></button>}) : <Empty title="No business workspaces" detail="No business records are currently visible in the Core registry."/>}
+    <div className="core-dashboard-panel-foot"><span>Registry data · {date(dashboard?.lastUpdated)}</span><button onClick={()=>choose('Business Management')}>Manage register</button></div>
+   </section>
+   <section className="core-dashboard-panel"><div className="core-dashboard-panel-head"><div><span>CONNECTIVITY</span><h3>Integration health</h3></div><button onClick={()=>choose('Integrations & Health')}>Details</button></div>
+    {integrations.length?integrations.map((item,i)=><div className="core-dashboard-connector" key={item.IntegrationID||item.BusinessID||i}><span className={'core-connector-dot '+statusClass(item.Status)}></span><span><strong>{item.IntegrationName||item.BusinessName||item.BusinessID||'Business connector'}</strong><small>{item.LastHealthCheck||item.LastSyncAt?date(item.LastHealthCheck||item.LastSyncAt):'Health check not recorded'}</small></span><b className={'core-status '+statusClass(item.Status)}>{String(item.Status||'UNKNOWN').replace(/_/g,' ')}</b></div>):<Empty title="No connector records" detail="Connector status will appear when a source integration is registered."/>}
+    <div className="core-health-summary"><strong>{healthy} / {integrations.length}</strong><span>healthy connections</span><div><i style={{width:(integrations.length?Math.round(healthy/integrations.length*100):0)+'%'}}/></div></div>
+   </section>
+  </div>
+  <div className="core-dashboard-lower-grid">
+   <section className="core-dashboard-panel"><div className="core-dashboard-panel-head"><div><span>OWNER WORKFLOW</span><h3>Pending approvals</h3></div><button onClick={()=>choose('Approval Centre')}>Open approvals</button></div>
+    {approvals.length?approvals.slice(0,5).map((row,i)=><div className="core-dashboard-list-row" key={row.ApprovalID||i}><span><strong>{row.Title||row.Action||row.Summary||'Approval request'}</strong><small>{row.RequestedBy||row.ActorEmail||'Owner review'} · {date(row.CreatedAt||row.RequestedAt)}</small></span><b className="core-status pending">PENDING</b></div>):<div className="core-dashboard-quiet"><strong>No pending approvals</strong><small>There are no owner decisions waiting in the current Core queue.</small></div>}
+   </section>
+   <section className="core-dashboard-panel"><div className="core-dashboard-panel-head"><div><span>RECENT UPDATES</span><h3>Notifications</h3></div><button onClick={()=>choose('Operations')}>View activity</button></div>
+    {notifications.length?notifications.slice(0,5).map((row,i)=><div className="core-dashboard-list-row" key={row.NotificationID||i}><span><strong>{row.Title||row.Subject||row.Message||'System notification'}</strong><small>{date(row.CreatedAt||row.Timestamp)}</small></span><b className="core-notification-unread">NEW</b></div>):<div className="core-dashboard-quiet"><strong>You're up to date</strong><small>No unread notifications are currently available.</small></div>}
+   </section>
+  </div>
+  <div className="core-dashboard-quick-actions"><span>QUICK ACCESS</span><button onClick={()=>choose('Business Management')}>Business register</button><button onClick={()=>choose('Finance & Treasury')}>Finance overview</button><button onClick={()=>choose('Approval Centre')}>Approval centre</button><button onClick={()=>choose('Integrations & Health')}>System health</button><button onClick={()=>choose('Risk & Compliance')}>Audit & compliance</button></div>
  </>}
+
 function BusinessPage({businesses,integrations,query,setQuery,loading,error,onSelect,selected,token}){
  const [shopping,setShopping]=useState(null),[shoppingLoading,setShoppingLoading]=useState(false),[shoppingError,setShoppingError]=useState('');
  const filtered=businesses.filter(b=>(b.BusinessName+' '+b.BusinessID+' '+b.BusinessType).toLowerCase().includes(query.toLowerCase()));
