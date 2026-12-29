@@ -590,3 +590,22 @@ body{background:#fff}
 @media(max-width:430px){.tc-agent-payment-report-row{grid-template-columns:minmax(0,1fr)}.tc-agent-payment-report-amount{display:flex;align-items:center;justify-content:space-between}.tc-agent-payment-report-actions{grid-template-columns:1fr 1fr}}
 
 .tc-invoice-charges-field{margin-top:12px!important}.tc-invoice-charges-field>small{display:block;margin-top:-2px;color:#78847e;font-size:8px;font-weight:500;line-height:1.4}.tc-charge-input-wrap{display:flex;align-items:center;min-height:44px;border:1px solid #d9e4de;border-radius:10px;background:#fff;overflow:hidden}.tc-charge-input-wrap>span{padding:0 12px;color:#064f3b;font-weight:800}.tc-charge-input-wrap input{width:100%;min-width:0;min-height:42px;border:0!important;border-radius:0!important;outline:none;padding:0 10px 0 0!important;background:transparent!important;font-size:12px!important;color:#17231d}
+
+/* Trusted Circle unified insurance portal polish */
+.agent-portal-page,.agent-business-page,.ia2-app{color:#183328}
+.agent-portal-page{background:radial-gradient(circle at 10% 0%,#e5f5e9 0,transparent 28%),linear-gradient(135deg,#f7faf7,#f2f7f3 58%,#f8f7f3)}
+.agent-portal-page .ap-panel,.agent-portal-page .ap-card,.agent-portal-page .ap-request-card,.agent-portal-page .ap-next-cycle-card{border-color:#e2ebe3;box-shadow:0 9px 28px #1b4c2c09}
+.agent-portal-page button,.agent-business-page button,.ia2-app button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.agent-portal-page .ap-primary,.agent-business-page .tc-primary,.ia2-app .ia2-primary{box-shadow:0 7px 18px #1c70421c}
+.agent-portal-page .ap-primary:hover,.agent-business-page .tc-primary:hover,.ia2-app .ia2-primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px #1c704226}
+.agent-business-page{background:radial-gradient(circle at 12% 0%,#e5f5e9 0,transparent 27%),#f5f8f5}
+.agent-business-page .tc-admin-shell,.agent-business-page .ab-shell{border-color:#e0e9e1}
+.agent-business-page .tc-admin-header,.agent-business-page .ab-header{backdrop-filter:blur(12px)}
+.agent-business-page .tc-stat-grid button,.agent-business-page .tc-panel,.agent-business-page .tc-card,.agent-business-page .tc-table-wrap{border-color:#e1eae2;box-shadow:0 7px 24px #173f3208}
+.ia2-app{background:linear-gradient(135deg,#f7faf7,#f0f6f1)}
+.ia2-sidebar{background:linear-gradient(180deg,#102d20,#174a35)}
+.ia2-nav{border-radius:11px}.ia2-nav.active{box-shadow:inset 3px 0 #7fd09a;background:#e9f5ed;color:#174a35}
+.ia2-topbar{background:#ffffffed;backdrop-filter:blur(14px);border-bottom:1px solid #e4ece5}
+.ia2-content .ia2-panel,.ia2-content .ia2-card,.ia2-content .ia2-table-wrap,.ia2-content .ia2-kpi{border-radius:15px}
+.ia2-primary{border-radius:11px;box-shadow:0 7px 18px #1c70421c}
+@media(prefers-reduced-motion:reduce){.agent-portal-page button,.agent-business-page button,.ia2-app button{transition:none!important;animation:none!important}}

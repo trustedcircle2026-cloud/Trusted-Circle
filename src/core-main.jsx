@@ -9,11 +9,12 @@ const LOGO='https://raw.githubusercontent.com/trustedcircle2026-cloud/Trusted-Ci
 const units=[
  {id:'SHOPPING',name:'Shopping & Gift Vouchers',detail:'Orders, customers, gift vouchers and collections',tag:'Commerce',mark:'S'}
 ]
-const nav=['Command Centre','Business Management','Finance & Treasury','People & Access','Operations','Approval Centre','Analytics & Reports','Risk & Compliance','Integrations & Health','Core Settings']
-const navIcons=['◫','◉','₹','♙','⌘','✓','▥','◇','⌁','⚙']
+const nav=['Command Centre','Business Management','Insurance Portals','Finance & Treasury','People & Access','Operations','Approval Centre','Analytics & Reports','Risk & Compliance','Integrations & Health','Core Settings']
+const navIcons=['◫','◉','▣','₹','♙','⌘','✓','▥','◇','⌁','⚙']
 const descriptions={
  'Command Centre':'Shopping business overview and system health.',
  'Business Management':'Business registry, ownership and connector readiness.',
+ 'Insurance Portals':'Secure launch points for the Insurance Agent and Admin workspaces.',
  'Finance & Treasury':'Consolidated financial snapshots and reconciliation visibility.',
  'People & Access':'Owner identity, roles, permissions and session controls.',
  'Operations':'Operational work queues, sync activity and notifications.',
@@ -92,6 +93,7 @@ function CoreApp(){
     <div className="core-welcome"><div><div className="core-eyebrow">PRIVATE EXECUTIVE WORKSPACE</div><h1>{active==='Command Centre'?'Good to have you back.':active}</h1><p>{descriptions[active]}</p></div><div className="core-date"><span>ACCESS STATUS</span><strong><i></i> Secure session active</strong><small>{lastChecked?'Verified '+lastChecked:'Administrator authenticated'}</small></div></div>
     {notice&&<div className="core-notice">{notice}<button onClick={()=>setNotice('')}>Dismiss</button></div>}
     {active==='Command Centre'&&<CommandCentre metrics={metrics} businesses={businesses} integrations={integrations} choose={choose} setSelectedBusiness={setSelectedBusiness} />}
+    {active==='Insurance Portals'&&<InsurancePortalsPage />}
     {active==='Business Management'&&<BusinessPage businesses={businesses} integrations={integrations} query={query} setQuery={setQuery} loading={registryLoading} error={registryError} onSelect={setSelectedBusiness} selected={selectedBusiness} token={token} />}
     {active==='Finance & Treasury'&&<FinancePage rows={registry} loading={registryLoading} error={registryError} />}
     {active==='People & Access'&&<PeoplePage user={user} />}
@@ -105,6 +107,13 @@ function CoreApp(){
    </section>
   </main>
  </div>
+}
+
+function InsurancePortalsPage(){const portals=[
+ {title:'Insurance Agent Portal',tag:'AGENT WORKSPACE',description:'Agent dashboard for client servicing, policies, premium requests, invoices, payables and earnings.',href:'./agent-portal/',mark:'AG',tone:'green',features:['Client portfolio','Premium requests','Invoices & payables']},
+ {title:'Insurance Admin Portal',tag:'ADMINISTRATION',description:'Manage agents, clients, policies, payment requests, payment history and day-to-day insurance operations.',href:'./admin-portal/',mark:'AD',tone:'orange',features:['Agent & client management','Payment verification','Operations & reports']},
+ {title:'Insurance Admin Portal 2',tag:'ADVANCED OPERATIONS',description:'Advanced insurance administration for policy records, premium collections, invoices, receivables and settlements.',href:'./insuranceadmin2.html',mark:'02',tone:'slate',features:['Policy & premium records','Invoice & receivables','Settlement controls']}
+ ];return <><SectionHead eyebrow="INSURANCE ECOSYSTEM" title="Insurance workspaces" detail="Launch the existing insurance applications from Core. Each portal keeps its own sign-in and connected business data."/><div className="core-portal-grid">{portals.map(p=><article className="core-portal-card" key={p.href}><div className="core-portal-top"><span className={'core-portal-mark '+p.tone}>{p.mark}</span><span className="core-portal-tag">{p.tag}</span></div><h3>{p.title}</h3><p>{p.description}</p><ul>{p.features.map(x=><li key={x}>{x}</li>)}</ul><a href={p.href} target="_blank" rel="noopener noreferrer">Open workspace <b>↗</b></a></article>)}</div><div className="core-portal-note"><span>SECURITY NOTE</span><p>Portal access is controlled by each application’s existing authentication. Opening a portal does not grant new permissions or merge user sessions.</p></div></>}
 }
 function SectionHead({eyebrow,title,detail,action}){return <div className="core-page-head"><div><span>{eyebrow}</span><h2>{title}</h2>{detail&&<p>{detail}</p>}</div>{action}</div>}
 function Stat({label,value,detail}){return <article className="core-stat"><span>{label}</span><strong>{value??'—'}</strong><small>{detail}</small></article>}

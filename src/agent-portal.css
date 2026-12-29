@@ -924,3 +924,22 @@
 
 .ap-paid-date-filter select{border:0;outline:0;background:transparent;color:#25372e;font:inherit;font-size:10px;min-width:0;max-width:140px;cursor:pointer}
 .ap-paid-date-filter select option{color:#25372e;background:#fff}
+
+/* Trusted Circle unified insurance portal polish */
+.agent-portal-page,.agent-business-page,.ia2-app{color:#183328}
+.agent-portal-page{background:radial-gradient(circle at 10% 0%,#e5f5e9 0,transparent 28%),linear-gradient(135deg,#f7faf7,#f2f7f3 58%,#f8f7f3)}
+.agent-portal-page .ap-panel,.agent-portal-page .ap-card,.agent-portal-page .ap-request-card,.agent-portal-page .ap-next-cycle-card{border-color:#e2ebe3;box-shadow:0 9px 28px #1b4c2c09}
+.agent-portal-page button,.agent-business-page button,.ia2-app button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.agent-portal-page .ap-primary,.agent-business-page .tc-primary,.ia2-app .ia2-primary{box-shadow:0 7px 18px #1c70421c}
+.agent-portal-page .ap-primary:hover,.agent-business-page .tc-primary:hover,.ia2-app .ia2-primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px #1c704226}
+.agent-business-page{background:radial-gradient(circle at 12% 0%,#e5f5e9 0,transparent 27%),#f5f8f5}
+.agent-business-page .tc-admin-shell,.agent-business-page .ab-shell{border-color:#e0e9e1}
+.agent-business-page .tc-admin-header,.agent-business-page .ab-header{backdrop-filter:blur(12px)}
+.agent-business-page .tc-stat-grid button,.agent-business-page .tc-panel,.agent-business-page .tc-card,.agent-business-page .tc-table-wrap{border-color:#e1eae2;box-shadow:0 7px 24px #173f3208}
+.ia2-app{background:linear-gradient(135deg,#f7faf7,#f0f6f1)}
+.ia2-sidebar{background:linear-gradient(180deg,#102d20,#174a35)}
+.ia2-nav{border-radius:11px}.ia2-nav.active{box-shadow:inset 3px 0 #7fd09a;background:#e9f5ed;color:#174a35}
+.ia2-topbar{background:#ffffffed;backdrop-filter:blur(14px);border-bottom:1px solid #e4ece5}
+.ia2-content .ia2-panel,.ia2-content .ia2-card,.ia2-content .ia2-table-wrap,.ia2-content .ia2-kpi{border-radius:15px}
+.ia2-primary{border-radius:11px;box-shadow:0 7px 18px #1c70421c}
+@media(prefers-reduced-motion:reduce){.agent-portal-page button,.agent-business-page button,.ia2-app button{transition:none!important;animation:none!important}}
