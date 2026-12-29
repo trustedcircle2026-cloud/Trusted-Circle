@@ -121,3 +121,16 @@ Save, then Deploy → Manage deployments → Edit the active Web App → select 
 After redeploying, sign out of Core and sign in again so a fresh delegated Admin session is cached. Open Business Management → select Shopping & Gift Vouchers. A successful live snapshot marks the connector HEALTHY.
 
 This first connector is read-only. No orders, payments, vouchers, cashback or wallet balances can be modified through this adapter. Money Wallet and Cashback Wallet will be added as separate read-only adapters and tested before any write workflow is enabled.
+
+
+## Shopping Core administration workspace
+
+The standalone owner-only Shopping administration UI is built at `/Core/Shoppingcore.html`. It uses horizontal header menus and dropdown submenus and reads the Shopping source database through the Core API. The UI includes Commerce, Customers, Catalogue, Wallets, Security & Activity, record detail popups, filters, CSV export, work queue actions, product/customer editing where the existing Admin API permits it, payment verification and voucher fulfilment.
+
+### Additional source Apps Script update required
+
+The Shopping source project must also receive the latest `backend/apps-script/AdminService.gs` file so the Admin table registry includes Money Wallet, Money Wallet Transactions, Money Wallet Actions and Email Queue tables. Import that file into the existing Shopping Apps Script project, save, then deploy a **New version** of the Shopping Web App. Keep the existing Shopping `/exec` URL.
+
+The Core Apps Script project must be updated with the latest `AuthService.gs`, `CoreService.gs` and `Code.gs`, then redeployed as a new version. No Script Properties or spreadsheet IDs need to change.
+
+The Core API filters authentication hashes, OTP hashes, passwords, voucher codes/PINs and similar secrets from browser responses. Permanent customer deletion is intentionally blocked in this first Core workspace. Sensitive and irreversible actions should remain behind dedicated audited workflows.
