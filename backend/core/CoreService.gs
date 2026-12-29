@@ -108,3 +108,56 @@ function coreRecordAudit_(input) {
   coreAppendAudit_(owner.Email,action,String(input.entityType||'CORE'),String(input.entityId||''),'RECORDED',{note:String(input.note||'').slice(0,500)});
   return {recorded:true};
 }
+
+/** Server-side call to the existing Shopping/Admin Apps Script. Tokens stay in Script Cache. */
+function coreCallAdminApi_(payload) {
+  var response=UrlFetchApp.fetch(coreAuthApiUrl_(),{
+    method:'post',contentType:'text/plain;charset=UTF-8',payload:JSON.stringify(payload),
+    followRedirects:true,muteHttpExceptions:true
+  });
+  var parsed;
+  try{parsed=JSON.parse(response.getContentText());}catch(e){throw new Error('Shopping source returned an unreadable response.');}
+  if(response.getResponseCode()<200||response.getResponseCode()>=300||!parsed||parsed.ok!==true){
+    throw new Error(parsed&&parsed.error&&parsed.error.message||'Shopping source request failed.');
+  }
+  return parsed.data||{};
+}
+function coreAdminTokenForSession_(token) {
+  if(!token) throw new Error('Core authentication required.');
+  var hash=coreHash_(String(token)),rows=coreReadRows_(CORE_CONFIG.SHEETS.SESSIONS);
+  for(var i=rows.length-1;i>=0;i--){
+    var row=rows[i];
+    if(row.Status==='ACTIVE'&&row.TokenHash===hash&&new Date(row.ExpiresAt).getTime()>Date.now()){
+      var delegated=CacheService.getScriptCache().get('core_admin_session_'+coreHash_(row.SessionID));
+      if(!delegated) throw new Error('Shopping connector session expired. Sign out and sign in again to renew it.');
+      return delegated;
+    }
+  }
+  throw new Error('Core session expired. Sign in again.');
+}
+/** Read-only Shopping connector: exposes safe aggregates and order summaries only. */
+function coreShoppingSnapshot_(input) {
+  var owner=coreAuthenticate_(input.token),adminToken=coreAdminTokenForSession_(input.token);
+  var data=coreCallAdminApi_({action:'adminDashboard',token:adminToken});
+  var tables=data.tables||{},orders=(tables.Orders&&tables.Orders.rows)||[],payments=(tables.Payments&&tables.Payments.rows)||[];
+  var users=(tables.Users&&tables.Users.rows)||[],products=(tables.Products&&tables.Products.rows)||[];
+  var vouchers=(tables.Vouchers&&tables.Vouchers.rows)||[],redemptions=(tables.WalletRedemptions&&tables.WalletRedemptions.rows)||[];
+  var now=new Date().toISOString(),integration=coreFindById_(CORE_CONFIG.SHEETS.INTEGRATIONS,'IntegrationID','INT_SHOPPING');
+  if(integration) coreUpdateById_(CORE_CONFIG.SHEETS.INTEGRATIONS,'IntegrationID','INT_SHOPPING',{Status:'HEALTHY',LastHealthCheckAt:now,LastSyncAt:now,LastError:''});
+  var voucherStatus={};vouchers.forEach(function(v){var status=String(v.Status||'UNKNOWN').toUpperCase();voucherStatus[status]=(voucherStatus[status]||0)+1;});
+  var orderStatuses={};orders.forEach(function(o){var status=String(o.Status||'UNKNOWN').toUpperCase();orderStatuses[status]=(orderStatuses[status]||0)+1;});
+  var result={
+    businessId:'SHOPPING',status:'HEALTHY',lastSyncedAt:now,
+    metrics:data.metrics||{},
+    counts:{orders:orders.length,customers:users.filter(function(u){return String(u.Role||'').toUpperCase()!=='ADMIN';}).length,products:products.length,vouchers:vouchers.length,payments:payments.length,pendingRedemptions:redemptions.filter(function(r){return ['REQUESTED','PROCESSING'].indexOf(String(r.Status||'').toUpperCase())>=0;}).length},
+    orderStatuses:orderStatuses,voucherStatuses:voucherStatus,
+    recentOrders:orders.slice(-30).reverse().map(function(o){return{
+      orderId:String(o.OrderID||''),orderNumber:String(o.OrderNumber||''),status:String(o.Status||'UNKNOWN'),
+      total:Number(o.Total||0),currency:String(o.Currency||'INR'),createdAt:o.CreatedAt||'',updatedAt:o.UpdatedAt||''
+    };}),
+    paymentSummary:{count:payments.length,verifiedAmount:payments.filter(function(p){return ['VERIFIED','PAID','CAPTURED'].indexOf(String(p.Status||'').toUpperCase())>=0;}).reduce(function(sum,p){return sum+Number(p.Amount||0);},0),
+      pendingCount:payments.filter(function(p){return ['PENDING','PENDING_PAYMENT','PROCESSING'].indexOf(String(p.Status||'').toUpperCase())>=0;}).length}
+  };
+  coreAppendAudit_(owner.Email,'CONNECTOR_READ','BUSINESS','SHOPPING','SUCCESS',{orders:orders.length,payments:payments.length});
+  return result;
+}
