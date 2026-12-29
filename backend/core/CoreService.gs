@@ -186,6 +186,7 @@ function coreShoppingAdmin_(input) {
       table.columns=(table.columns||[]).filter(function(k){return !coreShoppingSensitiveField_(k);});
     });
   }
+  data=coreShoppingSanitize_(data);
   coreAppendAudit_(owner.Email,'SHOPPING_'+operation.toUpperCase(),'BUSINESS','SHOPPING', 'SUCCESS',{operation:operation,sheet:args.sheet||'',recordId:args.id||args.recordId||args.orderId||''});
   return data;
 }
@@ -194,4 +195,16 @@ function coreShoppingSensitiveField_(key) {
 }
 function coreShoppingSafeRow_(row) {
   var out={};Object.keys(row||{}).forEach(function(k){if(!coreShoppingSensitiveField_(k))out[k]=row[k];});return out;
+}
+
+function coreShoppingSanitize_(value) {
+  if(Array.isArray(value)) return value.map(coreShoppingSanitize_);
+  if(value&&typeof value==='object') {
+    var out={};
+    Object.keys(value).forEach(function(key) {
+      if(!coreShoppingSensitiveField_(key)) out[key]=coreShoppingSanitize_(value[key]);
+    });
+    return out;
+  }
+  return value;
 }
