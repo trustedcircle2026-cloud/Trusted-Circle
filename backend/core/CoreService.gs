@@ -224,6 +224,8 @@ function coreMoneyWalletData_(input){
   var parsed;
   try{parsed=JSON.parse(response.getContentText());}catch(e){throw new Error('Wallet source returned an unreadable response. Confirm its latest Web App deployment.');}
   if(response.getResponseCode()<200||response.getResponseCode()>=300||!parsed||parsed.ok!==true) throw new Error(parsed&&parsed.error||'Wallet source rejected the Core data request.');
+  var integration=coreFindById_(CORE_CONFIG.SHEETS.INTEGRATIONS,'IntegrationID','INT_MONEY_WALLET');
+  if(integration) coreUpdateById_(CORE_CONFIG.SHEETS.INTEGRATIONS,'IntegrationID','INT_MONEY_WALLET',{Status:'HEALTHY',LastHealthCheckAt:new Date().toISOString(),LastError:'',UpdatedAt:new Date().toISOString()});
   coreAppendAudit_(owner.Email,'MONEY_WALLET_DATA_READ','MONEY_WALLET',table,'SUCCESS',{returned:parsed.data&&parsed.data.returned||0});
   return parsed.data||{};
 }
