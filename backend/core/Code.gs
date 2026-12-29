@@ -1,0 +1,34 @@
+/** Trusted Circle Core Web App API. Deploy as a Web App after setupCore(). */
+function doGet(e) {
+  try {
+    var action=String(e&&e.parameter&&e.parameter.action||'health');
+    if(action==='health') return coreJson_({ok:true,data:{service:CORE_CONFIG.APP_NAME,status:'ok',version:CORE_CONFIG.VERSION}});
+    return coreJson_({ok:false,error:{message:'Use POST for Core API actions.'}});
+  } catch(error) {
+    return coreJson_({ok:false,error:{message:String(error&&error.message||error)}});
+  }
+}
+function doPost(e) {
+  try {
+    var body=e&&e.postData?String(e.postData.contents||''):'';
+    var input=body?JSON.parse(body):(e&&e.parameter||{});
+    var action=String(input.action||'');
+    var result;
+    switch(action) {
+      case 'coreLogin': result=coreLogin_(input); break;
+      case 'coreDashboard': result=coreDashboard_(input); break;
+      case 'coreRegistry': result=coreRegistry_(input); break;
+      case 'coreRecordAudit': result=coreRecordAudit_(input); break;
+      case 'coreLogout': result=coreLogout_(input.token); break;
+      case 'coreMe':
+        var owner=coreAuthenticate_(input.token);
+        result={email:owner.Email,name:owner.DisplayName,role:'SUPER_OWNER'};
+        break;
+      default: throw new Error('Unknown Core API action.');
+    }
+    return coreJson_({ok:true,data:result,error:null,timestamp:new Date().toISOString()});
+  } catch(error) {
+    console.error(error&&error.stack||error);
+    return coreJson_({ok:false,data:null,error:{code:'CORE_REQUEST_FAILED',message:String(error&&error.message||'Core request failed.')},timestamp:new Date().toISOString()});
+  }
+}
