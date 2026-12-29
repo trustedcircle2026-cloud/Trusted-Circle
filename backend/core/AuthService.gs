@@ -30,6 +30,20 @@ function coreLogin_(input) {
     throw new Error('The existing Admin account is not authorized for Core.');
   }
   cache.remove(rateKey);
+  // The delegated Admin API login creates its normal session as part of its
+  // established authentication flow. Revoke that temporary session: Core
+  // issues and owns the only session used by the Core browser.
+  try {
+    if (parsed.data.session && parsed.data.session.token) {
+      UrlFetchApp.fetch(coreAuthApiUrl_(), {
+        method:'post', contentType:'text/plain;charset=UTF-8',
+        payload:JSON.stringify({action:'logout',token:parsed.data.session.token}),
+        followRedirects:true, muteHttpExceptions:true
+      });
+    }
+  } catch (revokeError) {
+    console.warn('Could not revoke delegated Admin session: '+String(revokeError));
+  }
   var user = coreUpsertOwner_(admin);
   var session = coreIssueSession_(user);
   coreAppendAudit_(email,'CORE_LOGIN','SESSION',session.sessionId,'SUCCESS',{authProvider:'TRUSTED_CIRCLE_ADMIN'});
