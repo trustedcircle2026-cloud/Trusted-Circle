@@ -11,6 +11,7 @@ const units=[
 ]
 const nav=['Command Centre','Business Management','Insurance Portals','Finance & Treasury','People & Access','Operations','Approval Centre','Analytics & Reports','Risk & Compliance','Integrations & Health','Core Settings']
 const navIcons=['◫','◉','▣','₹','♙','⌘','✓','▥','◇','⌁','⚙']
+const navGroups=[{label:'Overview',icon:'◫',items:['Command Centre']},{label:'Business',icon:'▣',items:['Business Management','Insurance Portals']},{label:'Finance',icon:'₹',items:['Finance & Treasury','Analytics & Reports']},{label:'Operations',icon:'⌘',items:['Operations','Approval Centre']},{label:'Governance',icon:'◇',items:['People & Access','Risk & Compliance','Integrations & Health','Core Settings']}]
 const descriptions={
  'Command Centre':'Shopping business overview and system health.',
  'Business Management':'Business registry, ownership and connector readiness.',
@@ -34,6 +35,7 @@ function CoreApp(){
  const [showPassword,setShowPassword]=useState(false),[loading,setLoading]=useState(false)
  const [error,setError]=useState(''),[notice,setNotice]=useState('')
  const [active,setActive]=useState('Command Centre'),[lastChecked,setLastChecked]=useState('')
+ const [openMenu,setOpenMenu]=useState('')
  const [dashboard,setDashboard]=useState(null),[loginStep,setLoginStep]=useState('credentials'),[challengeId,setChallengeId]=useState(''),[otp,setOtp]=useState('')
  const [registry,setRegistry]=useState([]),[registryLoading,setRegistryLoading]=useState(false),[registryError,setRegistryError]=useState('')
  const [query,setQuery]=useState(''),[selectedBusiness,setSelectedBusiness]=useState(null)
@@ -79,16 +81,19 @@ function CoreApp(){
  const businesses=(dashboard?.businesses||units.map(u=>({BusinessID:u.id,BusinessName:u.name,BusinessType:u.tag,Status:'REGISTERED'}))).filter(b=>visibleIds.includes(String(b.BusinessID||'')))
  const integrations=(dashboard?.integrations||[]).filter(x=>visibleIds.includes(String(x.BusinessID||'')))
  const metrics=dashboard?.metrics||{}
- const choose=(name)=>{setActive(name);setSelectedBusiness(null);setQuery('')}
- return <div className="core-app">
-  <aside className="core-sidebar">
-   <a className="core-brand" href="./Core.html"><img src={LOGO} alt="Trusted Circle"/><span><strong>Trusted Circle</strong><small>CORE</small></span></a>
-   <div className="core-nav-label">EXECUTIVE WORKSPACE</div>
-   {nav.map((item,i)=><button key={item} className={'core-nav-item '+(active===item?'active':'')} onClick={()=>choose(item)}><span className="core-nav-icon">{navIcons[i]}</span>{item}{item==='Approval Centre'&&Number(metrics.pendingApprovals)>0&&<i>{metrics.pendingApprovals}</i>}</button>)}
-   <div className="core-sidebar-bottom"><div className="core-secure"><span></span>Authenticated owner session</div><button className="core-logout" onClick={signOut}>↗ <span>Sign out</span></button></div>
-  </aside>
+ const choose=(name)=>{setActive(name);setSelectedBusiness(null);setQuery('');setOpenMenu('')}
+ return <div className="core-app core-app-topnav">
   <main className="core-main">
-   <header className="core-topbar"><div><span className="core-breadcrumb">TRUSTED CIRCLE</span><span className="core-slash">/</span><strong>{active}</strong></div><div className="core-top-actions"><button className="core-refresh" onClick={refresh} disabled={refreshing}>{refreshing?'Refreshing…':'↻ Refresh'}</button><div className="core-top-user"><span className="core-live-dot"></span><span>Super Owner</span><b>{String(user.name||user.Name||user.email||'A').charAt(0).toUpperCase()}</b></div></div></header>
+   <header className="core-topbar core-topbar-nav">
+    <a className="core-brand core-header-brand" href="./Core.html"><img src={LOGO} alt="Trusted Circle"/><span><strong>Trusted Circle</strong><small>CORE WORKSPACE</small></span></a>
+    <nav className="core-header-menu" aria-label="Main navigation">
+     {navGroups.map(group=><div className={'core-menu-group '+(group.items.includes(active)?'has-active':'')} key={group.label}>
+      <button className={'core-menu-trigger '+(group.items.includes(active)?'active':'')} aria-expanded={openMenu===group.label} onClick={()=>setOpenMenu(openMenu===group.label?'':group.label)}><span>{group.icon}</span>{group.label}<i className="core-menu-chevron">⌄</i></button>
+      {openMenu===group.label&&<div className="core-menu-dropdown">{group.items.map(item=><button key={item} className={'core-menu-option '+(active===item?'selected':'')} onClick={()=>choose(item)}><span>{navIcons[nav.indexOf(item)]}</span><span><strong>{item}</strong><small>{descriptions[item]}</small></span>{item==='Approval Centre'&&Number(metrics.pendingApprovals)>0&&<b>{metrics.pendingApprovals}</b>}</button>)}</div>}
+     </div>)}
+    </nav>
+    <div className="core-top-actions"><button className="core-refresh" onClick={refresh} disabled={refreshing}>{refreshing?'Refreshing…':'↻ Refresh'}</button><div className="core-top-user"><span className="core-live-dot"></span><span>Super Owner</span><b>{String(user.name||user.Name||user.email||'A').charAt(0).toUpperCase()}</b></div><button className="core-logout core-header-logout" onClick={signOut} title="Sign out">↗</button></div>
+   </header>
    <section className="core-content">
     <div className="core-welcome"><div><div className="core-eyebrow">PRIVATE EXECUTIVE WORKSPACE</div><h1>{active==='Command Centre'?'Good to have you back.':active}</h1><p>{descriptions[active]}</p></div><div className="core-date"><span>ACCESS STATUS</span><strong><i></i> Secure session active</strong><small>{lastChecked?'Verified '+lastChecked:'Administrator authenticated'}</small></div></div>
     {notice&&<div className="core-notice">{notice}<button onClick={()=>setNotice('')}>Dismiss</button></div>}
