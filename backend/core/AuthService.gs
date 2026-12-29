@@ -18,7 +18,8 @@ function coreLogin_(input) {
   var parsed;
   try{parsed=JSON.parse(response.getContentText());}catch(e){throw new Error('The existing Admin authentication service returned an unreadable response.');}
   var admin=parsed&&parsed.data&&parsed.data.user||{};
-  if(response.getResponseCode()<200||response.getResponseCode()>=300||!parsed||parsed.ok!==true||String(admin.email||'').toLowerCase()!==email||String(admin.role||'').toUpperCase()!=='ADMIN'){
+  var delegatedToken=parsed&&parsed.data&&parsed.data.session&&parsed.data.session.token||'';
+  if(response.getResponseCode()<200||response.getResponseCode()>=300||!parsed||parsed.ok!==true||!delegatedToken||String(admin.email||'').toLowerCase()!==email||String(admin.role||'').toUpperCase()!=='ADMIN'){
     cache.put(rateKey,String(failures+1),900);
     throw new Error(parsed&&parsed.error&&parsed.error.message||'Invalid administrator credentials.');
   }
@@ -42,6 +43,7 @@ function coreLogin_(input) {
     name:'Trusted Circle'
   });
   cache.put(otpCooldownKey,'1',60);
+  CacheService.getScriptCache().put('core_admin_challenge_'+coreHash_(challengeId),String(delegatedToken),300);
   coreAppendAudit_(email,'CORE_LOGIN_CHALLENGE','SESSION',challengeId,'OTP_SENT',{expiresAt:expires});
   return {requiresOtp:true,challengeId:challengeId,email:email,expiresInSeconds:300};
 }
@@ -68,8 +70,13 @@ function coreVerifyOtp_(input) {
       throw new Error('The verification code is incorrect.');
     }
     coreUpdateById_('CoreLoginChallenges','ChallengeID',challengeId,{Status:'USED',UsedAt:new Date().toISOString()});
+    var delegatedToken=CacheService.getScriptCache().get('core_admin_challenge_'+coreHash_(challengeId));
+    if(!delegatedToken) throw new Error('The linked Admin session expired. Please sign in again.');
+    CacheService.getScriptCache().remove('core_admin_challenge_'+coreHash_(challengeId));
     var user=coreUpsertOwner_({email:row.Email,name:row.DisplayName});
     var session=coreIssueSession_(user);
+    var ttl=Math.max(60,Math.min(coreSessionTtl_(),3600,21600));
+    CacheService.getScriptCache().put('core_admin_session_'+coreHash_(session.sessionId),String(delegatedToken),ttl);
     coreAppendAudit_(user.Email,'CORE_LOGIN','SESSION',session.sessionId,'SUCCESS',{mfa:'EMAIL_OTP'});
     return {user:{email:user.Email,name:user.DisplayName,role:'SUPER_OWNER'},session:session};
   } finally {
