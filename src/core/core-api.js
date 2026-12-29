@@ -13,6 +13,7 @@ export const coreApi={
  login:(email,password)=>CORE_API_URL?coreRequest('coreLogin',{email,password}):api.adminLogin(email,password),
  verifyOtp:(challengeId,otp)=>CORE_API_URL?coreRequest('coreVerifyOtp',{challengeId,otp}):Promise.reject(new Error('Email verification is available after the Core backend is deployed.')),
  dashboard:token=>CORE_API_URL?coreRequest('coreDashboard',{token}):api.adminDashboard(token),
+ shoppingSnapshot:token=>coreRequest('coreShoppingSnapshot',{token}),
  me:token=>CORE_API_URL?coreRequest('coreMe',{token}):api.adminDashboard(token).then(result=>result.admin),
  logout:token=>CORE_API_URL?coreRequest('coreLogout',{token}):api.logout(token),
  registry:(token,registry)=>coreRequest('coreRegistry',{token,registry}),
