@@ -16,6 +16,7 @@ function doPost(e) {
     var result;
     switch(action) {
       case 'coreLogin': result=coreLogin_(input); break;
+      case 'coreVerifyOtp': result=coreVerifyOtp_(input); break;
       case 'coreDashboard': result=coreDashboard_(input); break;
       case 'coreRegistry': result=coreRegistry_(input); break;
       case 'coreRecordAudit': result=coreRecordAudit_(input); break;
