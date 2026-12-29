@@ -161,3 +161,37 @@ function coreShoppingSnapshot_(input) {
   coreAppendAudit_(owner.Email,'CONNECTOR_READ','BUSINESS','SHOPPING','SUCCESS',{orders:orders.length,payments:payments.length});
   return result;
 }
+
+
+/** Full Shopping administration bridge. Every call is owner-authenticated; delegated tokens never leave Apps Script. */
+var CORE_SHOPPING_READ_ACTIONS_=['adminDashboard','adminTable','adminWorklist'];
+var CORE_SHOPPING_WRITE_ACTIONS_=['adminUpdateRow','adminEditAnyRow','adminWorklistAction','adminAddPaymentLinkStock','adminAddPaymentLinkStockBulk','adminVerifyPayment','adminConfirmPayment','adminSendVoucher','adminUpdateOrder','adminPaymentLinkRequest','adminFindUserForRemoval','adminRemoveUser'];
+function coreShoppingAdmin_(input) {
+  var owner=coreAuthenticate_(input.token),adminToken=coreAdminTokenForSession_(input.token);
+  var operation=String(input.operation||'');
+  if(CORE_SHOPPING_READ_ACTIONS_.indexOf(operation)<0&&CORE_SHOPPING_WRITE_ACTIONS_.indexOf(operation)<0)throw new Error('Shopping action is not permitted.');
+  if(operation==='adminRemoveUser')throw new Error('Permanent customer removal is disabled from Core. Use the dedicated audited removal workflow.');
+  var args=input.args&&typeof input.args==='object'?input.args:{};
+  var payload={action:operation,token:adminToken};
+  Object.keys(args).forEach(function(k){if(k!=='token'&&k!=='password'&&k!=='otp')payload[k]=args[k];});
+  var data=coreCallAdminApi_(payload);
+  if(operation==='adminTable'&&data.table){
+    data.table.rows=(data.table.rows||[]).map(coreShoppingSafeRow_);
+    data.table.columns=(data.table.columns||[]).filter(function(k){return !coreShoppingSensitiveField_(k);});
+  }
+  if(operation==='adminDashboard'){
+    if(data.tables)Object.keys(data.tables).forEach(function(name){
+      var table=data.tables[name];if(!table)return;
+      table.rows=(table.rows||[]).map(coreShoppingSafeRow_);
+      table.columns=(table.columns||[]).filter(function(k){return !coreShoppingSensitiveField_(k);});
+    });
+  }
+  coreAppendAudit_(owner.Email,'SHOPPING_'+operation.toUpperCase(),'BUSINESS','SHOPPING', 'SUCCESS',{operation:operation,sheet:args.sheet||'',recordId:args.id||args.recordId||args.orderId||''});
+  return data;
+}
+function coreShoppingSensitiveField_(key) {
+  return /^(tokenhash|otphash|password|passwordhash|secret|webhooksecret|pin|code|authorization|accesstoken|refreshtoken)$/i.test(String(key||'').replace(/[^a-z]/gi,''));
+}
+function coreShoppingSafeRow_(row) {
+  var out={};Object.keys(row||{}).forEach(function(k){if(!coreShoppingSensitiveField_(k))out[k]=row[k];});return out;
+}
