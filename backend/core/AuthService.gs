@@ -1,53 +1,75 @@
 /** Core delegates password verification to the existing Admin API.
  * The Core project never stores or copies the administrator password.
  */
+/** First factor: validate the existing Admin password, then send an email OTP. */
 function coreLogin_(input) {
-  var email = String(input.email || '').trim().toLowerCase();
-  var password = String(input.password || '');
-  if (!email || !password) throw new Error('Admin email and password are required.');
-  if (email !== coreOwnerEmail_()) throw new Error('Core access is restricted to the configured Super Owner.');
-  var cache = CacheService.getScriptCache();
-  var rateKey = 'core_login_fail_' + coreHash_(email);
-  var failures = Number(cache.get(rateKey) || 0);
-  if (failures >= 5) throw new Error('Too many unsuccessful sign-in attempts. Wait 15 minutes and try again.');
-
-  var response = UrlFetchApp.fetch(coreAuthApiUrl_(), {
-    method:'post', contentType:'text/plain;charset=UTF-8',
+  var email=String(input.email||'').trim().toLowerCase();
+  var password=String(input.password||'');
+  if(!email||!password) throw new Error('Admin email and password are required.');
+  if(email!==coreOwnerEmail_()) throw new Error('Core access is restricted to the configured Super Owner.');
+  var cache=CacheService.getScriptCache(),rateKey='core_login_fail_'+coreHash_(email);
+  var failures=Number(cache.get(rateKey)||0);
+  if(failures>=5) throw new Error('Too many unsuccessful sign-in attempts. Wait 15 minutes and try again.');
+  var response=UrlFetchApp.fetch(coreAuthApiUrl_(),{
+    method:'post',contentType:'text/plain;charset=UTF-8',
     payload:JSON.stringify({action:'adminLogin',email:email,password:password}),
-    followRedirects:true, muteHttpExceptions:true
+    followRedirects:true,muteHttpExceptions:true
   });
-  var status = response.getResponseCode();
-  var body = response.getContentText();
   var parsed;
-  try { parsed = JSON.parse(body); } catch (e) { throw new Error('The existing Admin authentication service returned an unreadable response.'); }
-  if (status < 200 || status >= 300 || !parsed || parsed.ok !== true || !parsed.data) {
-    cache.put(rateKey, String(failures + 1), 900);
-    throw new Error(parsed && parsed.error && parsed.error.message ? parsed.error.message : 'Invalid administrator credentials.');
-  }
-  var admin = parsed.data.user || {};
-  if (String(admin.email || '').toLowerCase() !== email || String(admin.role || '').toUpperCase() !== 'ADMIN') {
-    cache.put(rateKey, String(failures + 1), 900);
-    throw new Error('The existing Admin account is not authorized for Core.');
+  try{parsed=JSON.parse(response.getContentText());}catch(e){throw new Error('The existing Admin authentication service returned an unreadable response.');}
+  var admin=parsed&&parsed.data&&parsed.data.user||{};
+  if(response.getResponseCode()<200||response.getResponseCode()>=300||!parsed||parsed.ok!==true||String(admin.email||'').toLowerCase()!==email||String(admin.role||'').toUpperCase()!=='ADMIN'){
+    cache.put(rateKey,String(failures+1),900);
+    throw new Error(parsed&&parsed.error&&parsed.error.message||'Invalid administrator credentials.');
   }
   cache.remove(rateKey);
-  // The delegated Admin API login creates its normal session as part of its
-  // established authentication flow. Revoke that temporary session: Core
-  // issues and owns the only session used by the Core browser.
+  var otp=String(Math.floor(100000+Math.random()*900000));
+  var challengeId='TC_CORE_CH_'+Utilities.getUuid();
+  var expires=new Date(Date.now()+5*60*1000).toISOString();
+  coreAppendObject_('CoreLoginChallenges',{
+    ChallengeID:challengeId,Email:email,DisplayName:admin.name||'Super Owner',
+    OTPHash:coreHash_(challengeId+':'+otp),ExpiresAt:expires,Attempts:0,
+    Status:'PENDING',CreatedAt:new Date().toISOString(),UsedAt:''
+  });
+  MailApp.sendEmail({
+    to:email,
+    subject:'Trusted Circle Core · Sign-in verification',
+    body:'Your Trusted Circle Core verification code is '+otp+'. It expires in 5 minutes. If you did not request this code, ignore this email.',
+    name:'Trusted Circle'
+  });
+  coreAppendAudit_(email,'CORE_LOGIN_CHALLENGE','SESSION',challengeId,'OTP_SENT',{expiresAt:expires});
+  return {requiresOtp:true,challengeId:challengeId,email:email,expiresInSeconds:300};
+}
+
+/** Second factor: consume a one-time email OTP and issue the Core-only session. */
+function coreVerifyOtp_(input) {
+  var challengeId=String(input.challengeId||'').trim();
+  var otp=String(input.otp||'').trim();
+  if(!challengeId||!/^\d{6}$/.test(otp)) throw new Error('Enter the six-digit verification code.');
+  var lock=LockService.getScriptLock();
+  lock.waitLock(10000);
   try {
-    if (parsed.data.session && parsed.data.session.token) {
-      UrlFetchApp.fetch(coreAuthApiUrl_(), {
-        method:'post', contentType:'text/plain;charset=UTF-8',
-        payload:JSON.stringify({action:'logout',token:parsed.data.session.token}),
-        followRedirects:true, muteHttpExceptions:true
-      });
+    var row=coreFindById_('CoreLoginChallenges','ChallengeID',challengeId);
+    if(!row||row.Status!=='PENDING') throw new Error('This verification request is no longer active. Sign in again.');
+    if(String(row.Email).toLowerCase()!==coreOwnerEmail_()) throw new Error('Verification request is not authorized.');
+    if(new Date(row.ExpiresAt).getTime()<=Date.now()) {
+      coreUpdateById_('CoreLoginChallenges','ChallengeID',challengeId,{Status:'EXPIRED'});
+      throw new Error('Verification code expired. Sign in again.');
     }
-  } catch (revokeError) {
-    console.warn('Could not revoke delegated Admin session: '+String(revokeError));
+    var attempts=Number(row.Attempts||0);
+    if(attempts>=5) throw new Error('Too many incorrect codes. Sign in again.');
+    if(coreHash_(challengeId+':'+otp)!==String(row.OTPHash)) {
+      coreUpdateById_('CoreLoginChallenges','ChallengeID',challengeId,{Attempts:attempts+1});
+      throw new Error('The verification code is incorrect.');
+    }
+    coreUpdateById_('CoreLoginChallenges','ChallengeID',challengeId,{Status:'USED',UsedAt:new Date().toISOString()});
+    var user=coreUpsertOwner_({email:row.Email,name:row.DisplayName});
+    var session=coreIssueSession_(user);
+    coreAppendAudit_(user.Email,'CORE_LOGIN','SESSION',session.sessionId,'SUCCESS',{mfa:'EMAIL_OTP'});
+    return {user:{email:user.Email,name:user.DisplayName,role:'SUPER_OWNER'},session:session};
+  } finally {
+    lock.releaseLock();
   }
-  var user = coreUpsertOwner_(admin);
-  var session = coreIssueSession_(user);
-  coreAppendAudit_(email,'CORE_LOGIN','SESSION',session.sessionId,'SUCCESS',{authProvider:'TRUSTED_CIRCLE_ADMIN'});
-  return {user:{email:user.Email,name:user.DisplayName,role:'SUPER_OWNER'},session:session};
 }
 
 function coreUpsertOwner_(admin) {
