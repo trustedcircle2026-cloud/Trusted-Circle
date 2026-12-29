@@ -47,8 +47,8 @@ function CoreApp(){
   try{
    const result=await api.adminLogin(email.trim(),password)
    const account=result&&result.user||{}
-   if(String(account.Role||'').toUpperCase()!=='ADMIN')throw new Error('This account is not authorized for Core.')
-   if(String(account.Email||email).toLowerCase()!==ADMIN_EMAIL)throw new Error('This administrator account is not authorized for Core.')
+   if(String(account.role||account.Role||'').toUpperCase()!=='ADMIN')throw new Error('This account is not authorized for Core.')
+   if(String(account.email||account.Email||email).toLowerCase()!==ADMIN_EMAIL)throw new Error('This administrator account is not authorized for Core.')
    const session=result&&result.session&&result.session.token
    if(!session)throw new Error('Authentication service did not return a valid session.')
    localStorage.setItem(SESSION_KEY,session);localStorage.setItem(USER_KEY,JSON.stringify(account))
@@ -71,7 +71,7 @@ function CoreApp(){
    <div className="core-sidebar-bottom"><div className="core-secure"><span></span>Authenticated admin session</div><button className="core-logout" onClick={signOut}>↗ <span>Sign out</span></button></div>
   </aside>
   <main className="core-main">
-   <header className="core-topbar"><div><span className="core-breadcrumb">TRUSTED CIRCLE</span><span className="core-slash">/</span><strong>{active}</strong></div><div className="core-top-user"><span className="core-live-dot"></span><span>Super Owner</span><b>{String(user.Name||'A').charAt(0).toUpperCase()}</b></div></header>
+   <header className="core-topbar"><div><span className="core-breadcrumb">TRUSTED CIRCLE</span><span className="core-slash">/</span><strong>{active}</strong></div><div className="core-top-user"><span className="core-live-dot"></span><span>Super Owner</span><b>{String(user.name||user.Name||'A').charAt(0).toUpperCase()}</b></div></header>
    <section className="core-content">
     <div className="core-welcome"><div><div className="core-eyebrow">PRIVATE EXECUTIVE WORKSPACE</div><h1>{active==='Command Centre'?'Good to have you back.':active}</h1><p>{active==='Command Centre'?'A consolidated view of your Trusted Circle businesses, controls and financial operations.':'Centralized oversight for '+active.toLowerCase()+'.'}</p></div><div className="core-date"><span>ACCESS STATUS</span><strong><i></i> Secure session active</strong><small>{lastChecked?'Verified '+lastChecked:'Administrator authenticated'}</small></div></div>
     {notice&&<div className="core-notice">{notice}<button onClick={()=>setNotice('')}>Dismiss</button></div>}
