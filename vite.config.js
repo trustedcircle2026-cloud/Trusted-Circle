@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         admin: 'admin.html',
+        core: 'Core.html',
         agentPortal: 'agent-portal/index.html',
         adminInsurance: 'admin-portal/index.html',
         insuranceAdmin2: 'insuranceadmin2.html',
