@@ -76,7 +76,7 @@ The deployment workflow injects this public endpoint URL at build time. It is no
 ## Security and operational notes
 
 - Never commit spreadsheet IDs, credentials, API keys, or session tokens.
-- The Core backend calls the existing Admin API server-to-server for password verification and revokes the temporary delegated Admin session after issuing its own Core session.
+- The Core backend calls the existing Admin API server-to-server for password verification. The delegated Admin session token remains server-side and is not sent to the browser; Core issues its own browser session. The delegated Admin session expires under the existing Admin session policy.
 - Keep the Core spreadsheet restricted to the Super Owner and trusted maintainers. Apps Script web-app access does not grant spreadsheet access.
 - Core audit logs are append-only through this application, but Google Sheets is not tamper-proof immutable storage. Use a dedicated audit datastore if regulatory-grade immutability is required.
 - This stage provisions registry and management foundations only. Business connectors, financial synchronization, approval execution and source-system write operations are later stages.
