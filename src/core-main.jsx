@@ -25,7 +25,7 @@ function CoreApp(){
  const [email,setEmail]=useState(ADMIN_EMAIL),[password,setPassword]=useState('')
  const [showPassword,setShowPassword]=useState(false),[loading,setLoading]=useState(false)
  const [error,setError]=useState(''),[notice,setNotice]=useState('')
- const [active,setActive]=useState('Command Centre'),[lastChecked,setLastChecked]=useState(''),[dashboard,setDashboard]=useState(null)
+ const [active,setActive]=useState('Command Centre'),[lastChecked,setLastChecked]=useState(''),[dashboard,setDashboard]=useState(null),[loginStep,setLoginStep]=useState('credentials'),[challengeId,setChallengeId]=useState(''),[otp,setOtp]=useState('')
  useEffect(()=>{
   if(!token)return
   let cancelled=false
@@ -45,7 +45,13 @@ function CoreApp(){
  async function signIn(event){
   event.preventDefault();setLoading(true);setError('')
   try{
-   const result=await coreApi.login(email.trim(),password)
+   let result
+   if(loginStep==='otp'){
+    result=await coreApi.verifyOtp(challengeId,otp)
+   }else{
+    result=await coreApi.login(email.trim(),password)
+    if(result&&result.requiresOtp){setChallengeId(result.challengeId);setLoginStep('otp');setPassword('');setNotice('A verification code has been sent to your administrator email.');return}
+   }
    const account=result&&result.user||{}
    if(['ADMIN','SUPER_OWNER'].indexOf(String(account.role||account.Role||'').toUpperCase())<0)throw new Error('This account is not authorized for Core.')
    if(String(account.email||account.Email||email).toLowerCase()!==ADMIN_EMAIL)throw new Error('This administrator account is not authorized for Core.')
@@ -63,7 +69,7 @@ function CoreApp(){
   setToken('');setUser(null);setActive('Command Centre');setNotice('')
   if(current){try{await coreApi.logout(current)}catch{}}
  }
- if(!token||!user)return <Login email={email} setEmail={setEmail} password={password} setPassword={setPassword} showPassword={showPassword} setShowPassword={setShowPassword} loading={loading} error={error} onSubmit={signIn}/>
+ if(!token||!user)return <Login email={email} setEmail={setEmail} password={password} setPassword={setPassword} showPassword={showPassword} setShowPassword={setShowPassword} loading={loading} error={error} onSubmit={signIn} loginStep={loginStep} setLoginStep={setLoginStep} otp={otp} setOtp={setOtp}/>
  return <div className="core-app">
   <aside className="core-sidebar">
    <a className="core-brand" href="./Core.html"><img src={LOGO} alt="Trusted Circle"/><span><strong>Trusted Circle</strong><small>CORE</small></span></a>
@@ -85,15 +91,20 @@ function CoreApp(){
  </div>
 }
 
-function Login({email,setEmail,password,setPassword,showPassword,setShowPassword,loading,error,onSubmit}){
+function Login({email,setEmail,password,setPassword,showPassword,setShowPassword,loading,error,onSubmit,loginStep,setLoginStep,otp,setOtp}){
  return <div className="core-login-shell">
   <section className="core-login-story"><a className="core-brand core-brand-light" href="./Core.html"><img src={LOGO} alt="Trusted Circle"/><span><strong>Trusted Circle</strong><small>CORE</small></span></a><div className="core-story-copy"><span className="core-story-kicker">PRIVATE EXECUTIVE WORKSPACE</span><h1>One circle.<br/>A clearer view<br/>of everything.</h1><p>One secure command workspace for group oversight, financial visibility and controlled operations across Trusted Circle.</p><div className="core-story-pills"><span>Group visibility</span><span>Owner-led control</span><span>Connected systems</span></div></div><div className="core-story-foot">PRIVATE BY DESIGN <span>·</span> TRUSTED CIRCLE CORE</div></section>
-  <main className="core-login-main"><div className="core-login-card"><div className="core-login-mobile-brand"><img src={LOGO} alt="Trusted Circle"/><strong>Trusted Circle</strong></div><div className="core-login-kicker"><i></i> SUPER OWNER ACCESS</div><h2>Welcome to Core</h2><p className="core-login-intro">Sign in with your existing Trusted Circle Admin Portal credentials.</p>
+  <main className="core-login-main"><div className="core-login-card"><div className="core-login-mobile-brand"><img src={LOGO} alt="Trusted Circle"/><strong>Trusted Circle</strong></div><div className="core-login-kicker"><i></i> SUPER OWNER ACCESS</div><h2>{loginStep==='otp'?'Verify your sign-in':'Welcome to Core'}</h2><p className="core-login-intro">{loginStep==='otp'?'Enter the six-digit code sent to your administrator email. It expires in five minutes.':'Sign in with your existing Trusted Circle Admin Portal credentials.'}</p>
    <form onSubmit={onSubmit}>
-    <label htmlFor="core-email">Admin email</label><input id="core-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" required/>
-    <label htmlFor="core-password">Admin password</label><div className="core-password-wrap"><input id="core-password" type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required/><button type="button" onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Hide':'Show'}</button></div>
+    {loginStep==='otp'?<>
+     <label htmlFor="core-otp">Six-digit verification code</label><input id="core-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength="6" pattern="[0-9]{6}" value={otp} onChange={e=>setOtp(e.target.value.replace(/\\D/g,'').slice(0,6))} placeholder="Enter 6-digit code" required/>
+     <button type="button" className="core-back-login" onClick={()=>{setLoginStep('credentials');setOtp('');setError('')}}>← Back to administrator sign in</button>
+    </>:<>
+     <label htmlFor="core-email">Admin email</label><input id="core-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" required/>
+     <label htmlFor="core-password">Admin password</label><div className="core-password-wrap"><input id="core-password" type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required/><button type="button" onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Hide':'Show'}</button></div>
+    </>}
     {error&&<div className="core-error" role="alert">{error}</div>}
-    <button className="core-submit" disabled={loading}>{loading?<span className="core-spinner"></span>:null}{loading?'Verifying credentials…':'Sign in securely'} <b>→</b></button>
+    <button className="core-submit" disabled={loading|| (loginStep==='otp'&&otp.length!==6)}>{loading?<span className="core-spinner"></span>:null}{loading?'Verifying…':loginStep==='otp'?'Verify and continue':'Sign in securely'} <b>→</b></button>
    </form>
    <div className="core-login-security"><span>◆</span> Credentials verified by Trusted Circle's existing admin backend.</div><div className="core-login-foot">No public registration <span>·</span> Authorized administrator only</div>
   </div></main>
