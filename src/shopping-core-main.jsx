@@ -61,7 +61,7 @@ function App(){
   catch(e){setError(e.message||'Action failed.')}
   finally{setBusy(false)}
  }
- function logout(){sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(USER_KEY);window.location.href='../Core.html'}
+ async function logout(){const current=token;try{if(current)await coreApi.logout(current)}catch(e){console.warn('Core sign-out:',e.message)}finally{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(USER_KEY);window.location.href='../Core.html'}}
  const allTables=menus.flatMap(m=>m.items).filter(x=>x[1]!=='dashboard'&&x[1]!=='worklist')
  const counts=dashboard?.tables||{}
  const metrics=dashboard?.metrics||{}
