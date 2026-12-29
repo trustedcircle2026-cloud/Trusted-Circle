@@ -15,6 +15,7 @@ function doPost(e) {
       case 'coreLogin': result=coreLogin_(input); break;
       case 'coreVerifyOtp': result=coreVerifyOtp_(input); break;
       case 'coreDashboard': result=coreDashboard_(input); break;
+      case 'coreShoppingSnapshot': result=coreShoppingSnapshot_(input); break;
       case 'coreRegistry': result=coreRegistry_(input); break;
       case 'coreSetupChecklist': coreAuthenticate_(input.token); result={items:coreSetupChecklist_()}; break;
       case 'coreUpdateBusiness': result=coreUpdateBusiness_(input); break;
