@@ -55,3 +55,39 @@
 @media(max-width:1180px){.core-topbar-nav{flex-wrap:wrap;gap:9px 16px}.core-header-brand{order:0}.core-topbar-nav .core-top-actions{order:1;margin-left:auto}.core-header-menu{order:2;flex-basis:100%;justify-content:flex-start;overflow:visible;flex-wrap:wrap}.core-menu-dropdown{top:calc(100% + 5px)}}
 @media(max-width:650px){.core-topbar-nav{padding:10px 13px}.core-header-brand img{width:35px;height:35px}.core-header-brand strong{font-size:13px}.core-header-brand small{font-size:7px}.core-topbar-nav .core-top-actions{gap:6px}.core-topbar-nav .core-refresh{height:34px;min-height:34px;padding:0 9px;font-size:9px}.core-top-user>span:not(.core-live-dot){display:none}.core-top-user b{width:29px;height:29px}.core-header-menu{gap:3px;flex-wrap:nowrap;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}.core-menu-trigger{height:36px;padding:0 9px;font-size:10px;gap:5px}.core-menu-dropdown{position:fixed;left:10px;right:10px;top:120px;width:auto;max-height:70vh;overflow-y:auto}.core-content{padding:22px 14px}.core-header-logout{width:31px;height:31px;min-height:31px}}
 @media(prefers-reduced-motion:reduce){.core-menu-dropdown{animation:none}}
+
+/* Refined Core navigation: cursor-first menus, icon-free labels and profile sign-out */
+.core-topbar-nav{background:rgba(255,255,255,.97);border-bottom:1px solid #e4eee8;box-shadow:0 8px 28px rgba(18,65,49,.055)}
+.core-header-menu{gap:7px}
+.core-menu-group{padding:5px 0}
+.core-menu-trigger{height:42px;padding:0 15px;color:#385b50;font-size:11px;letter-spacing:.015em;border-radius:10px}
+.core-menu-trigger:hover,.core-menu-trigger.active{background:#e8f5ef;border-color:#d3e9dd;color:#116447}
+.core-menu-trigger>span{display:none}
+.core-menu-chevron{font-size:12px;color:#77988a;transition:transform .18s}
+.core-menu-group:has(.core-menu-dropdown) .core-menu-chevron{transform:rotate(180deg)}
+.core-menu-dropdown{top:calc(100% + 1px);width:290px;padding:8px;background:#fff;border:1px solid #dcebe2;border-radius:13px;box-shadow:0 22px 55px rgba(17,63,47,.16);animation:core-menu-in .18s ease-out}
+.core-menu-option{padding:12px 13px;border-radius:9px;gap:10px}
+.core-menu-option>span:first-child{display:none}
+.core-menu-option>span:nth-child(2){padding-left:2px}
+.core-menu-option strong{font-size:11px;color:#234b3b}
+.core-menu-option small{font-size:9px;color:#788d82}
+.core-menu-option:hover,.core-menu-option.selected{background:#edf7f1}
+.core-menu-option>b{background:#c67b3e}
+.core-refresh{border-color:#d9e8df;color:#17664a;background:#f8fcf9;border-radius:9px;transition:.18s}
+.core-refresh:hover{background:#eaf6ef;border-color:#bcdcc9;transform:translateY(-1px)}
+.core-profile-wrap{position:relative}
+.core-profile-trigger{height:42px;display:flex;align-items:center;gap:9px;padding:4px 8px 4px 11px;border:1px solid #e0ebe4;border-radius:12px;background:#fff;color:#49665a;cursor:pointer;transition:.18s}
+.core-profile-trigger:hover,.core-profile-trigger.open{background:#f0f8f3;border-color:#c8e2d2}
+.core-profile-trigger b{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#dff1e6;color:#155f43;font-size:12px}
+.core-profile-trigger i{font-style:normal;color:#82968b;font-size:11px}
+.core-profile-role{font-size:10px;font-weight:700}
+.core-profile-dropdown{position:absolute;right:0;top:calc(100% + 10px);width:235px;padding:9px;background:#fff;border:1px solid #deebe2;border-radius:13px;box-shadow:0 20px 48px rgba(18,62,47,.17);z-index:80;animation:core-menu-in .16s ease-out}
+.core-profile-summary{padding:10px 11px 12px;border-bottom:1px solid #edf2ee;margin-bottom:6px}
+.core-profile-summary strong,.core-profile-summary small{display:block}
+.core-profile-summary strong{font:700 12px Manrope,sans-serif;color:#244b39}
+.core-profile-summary small{font-size:9px;color:#829188;margin-top:4px;overflow-wrap:anywhere}
+.core-profile-dropdown>button{width:100%;padding:10px 11px;border:0;border-radius:8px;background:transparent;text-align:left;color:#a05242;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
+.core-profile-dropdown>button:hover{background:#fff2ed}
+.core-header-logout{display:none!important}
+@media(max-width:1180px){.core-header-menu{gap:3px}.core-menu-trigger{padding:0 11px}}
+@media(max-width:650px){.core-profile-role{display:none}.core-profile-trigger{height:35px;gap:5px;padding:3px 5px}.core-profile-trigger b{width:27px;height:27px}.core-menu-trigger{height:35px;padding:0 10px}.core-menu-dropdown{top:calc(100% + 3px)}}
