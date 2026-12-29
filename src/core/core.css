@@ -28,3 +28,5 @@
 .core-page-stack{display:grid;gap:2px}
 @media(max-width:760px){.core-setup-list{grid-template-columns:1fr}.core-approval-list article{grid-template-columns:1fr}.core-approval-meta{justify-content:space-between}.core-approval-actions{justify-content:stretch}.core-approval-actions button{flex:1}.core-date{animation:none}}
 @media(prefers-reduced-motion:reduce){.core-unit-card,.core-stat,.core-info-card,.core-setup-card,.core-approval-list article,.core-date,.core-live-dot,.core-unit-mark{animation:none!important;transition:none!important}}
+
+.core-connector-state{display:flex;align-items:center;gap:12px;margin:12px 0 16px;padding:10px 12px;background:#f7faf7;border:1px solid #e7eee7;border-radius:9px}.core-connector-state small{font-size:9px;color:#849188}.core-approval-list article:hover,.core-business-row:hover{transform:translateY(-1px);box-shadow:0 8px 20px #173f3209}
