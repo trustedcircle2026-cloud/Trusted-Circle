@@ -100,3 +100,24 @@ If a Core Apps Script deployment already exists, copy the updated `.gs` files fr
 ### Connector activation boundary
 
 The configuration checklist can show pending prerequisites, but it does not magically connect the seven source applications. Each connector needs its own verified source API contract, authentication method, read/write permissions, field mapping, idempotency strategy, timeout/retry policy and test evidence. Until that adapter is built and tested, its status must remain `NOT_CONFIGURED` and Core must not display fabricated balances or execute external transactions.
+
+
+## Shopping connector — first integration
+
+The first source adapter is read-only and reuses the existing Shopping Admin API. On successful Core owner login, the Core backend validates the Admin credentials and issues an existing Admin session. The short-lived delegated token is held only in Apps Script Script Cache (not in the browser or Core spreadsheet), keyed to the Core session. It is discarded on Core logout or cache expiry. If the cache entry expires early, the owner must sign in again.
+
+The new `coreShoppingSnapshot` action calls the Shopping `adminDashboard` endpoint server-to-server and returns only aggregate metrics and a restricted recent-order summary. Customer contact details, voucher codes/PINs and raw payment identifiers are not returned to the Core browser. Successful source reads update the Shopping integration health timestamps.
+
+### Required Apps Script update for Shopping connector
+
+After pulling the latest repository changes, update these files in the existing **Trusted Circle Core API** Apps Script project:
+
+- `AuthService.gs`
+- `CoreService.gs`
+- `Code.gs`
+
+Save, then Deploy → Manage deployments → Edit the active Web App → select **New version** → Deploy. Keep the existing `/exec` URL. The Shopping connector is not available in the current deployed version until this code update is published.
+
+After redeploying, sign out of Core and sign in again so a fresh delegated Admin session is cached. Open Business Management → select Shopping & Gift Vouchers. A successful live snapshot marks the connector HEALTHY.
+
+This first connector is read-only. No orders, payments, vouchers, cashback or wallet balances can be modified through this adapter. Money Wallet and Cashback Wallet will be added as separate read-only adapters and tested before any write workflow is enabled.
