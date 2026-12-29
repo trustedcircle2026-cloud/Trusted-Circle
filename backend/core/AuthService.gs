@@ -131,8 +131,12 @@ function coreLogout_(token) {
   if (!token) return {loggedOut:true};
   var hash=coreHash_(String(token)),rows=coreReadRows_(CORE_CONFIG.SHEETS.SESSIONS);
   for (var i=rows.length-1;i>=0;i--) if(rows[i].TokenHash===hash && rows[i].Status==='ACTIVE') {
-    coreUpdateById_(CORE_CONFIG.SHEETS.SESSIONS,'SessionID',rows[i].SessionID,{Status:'REVOKED',RevokedAt:new Date().toISOString()});
-    coreAppendAudit_(coreOwnerEmail_(),'CORE_LOGOUT','SESSION',rows[i].SessionID,'SUCCESS',{});
+    var sessionId=rows[i].SessionID;
+    var delegated=CacheService.getScriptCache().get('core_admin_session_'+coreHash_(sessionId));
+    CacheService.getScriptCache().remove('core_admin_session_'+coreHash_(sessionId));
+    if(delegated) { try { coreCallAdminApi_({action:'logout',token:delegated}); } catch(ignore) {} }
+    coreUpdateById_(CORE_CONFIG.SHEETS.SESSIONS,'SessionID',sessionId,{Status:'REVOKED',RevokedAt:new Date().toISOString()});
+    coreAppendAudit_(coreOwnerEmail_(),'CORE_LOGOUT','SESSION',sessionId,'SUCCESS',{delegatedSessionRevoked:!!delegated});
     break;
   }
   return {loggedOut:true};
