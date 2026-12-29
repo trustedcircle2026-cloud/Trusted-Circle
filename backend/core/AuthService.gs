@@ -23,7 +23,11 @@ function coreLogin_(input) {
     throw new Error(parsed&&parsed.error&&parsed.error.message||'Invalid administrator credentials.');
   }
   cache.remove(rateKey);
-  var otp=String(Math.floor(100000+Math.random()*900000));
+  var otpDigits='';
+  while(otpDigits.length<6) otpDigits+=Utilities.getUuid().replace(/[^0-9]/g,'');
+  var otp=otpDigits.substring(0,6);
+  var otpCooldownKey='core_otp_cooldown_'+coreHash_(email);
+  if(cache.get(otpCooldownKey)) throw new Error('A verification code was just sent. Wait one minute before requesting another.');
   var challengeId='TC_CORE_CH_'+Utilities.getUuid();
   var expires=new Date(Date.now()+5*60*1000).toISOString();
   coreAppendObject_('CoreLoginChallenges',{
@@ -37,6 +41,7 @@ function coreLogin_(input) {
     body:'Your Trusted Circle Core verification code is '+otp+'. It expires in 5 minutes. If you did not request this code, ignore this email.',
     name:'Trusted Circle'
   });
+  cache.put(otpCooldownKey,'1',60);
   coreAppendAudit_(email,'CORE_LOGIN_CHALLENGE','SESSION',challengeId,'OTP_SENT',{expiresAt:expires});
   return {requiresOtp:true,challengeId:challengeId,email:email,expiresInSeconds:300};
 }
