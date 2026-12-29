@@ -1,7 +1,8 @@
 function coreDashboard_(input) {
   var owner=coreAuthenticate_(input.token);
-  var businesses=coreReadRows_(CORE_CONFIG.SHEETS.BUSINESSES);
-  var integrations=coreReadRows_(CORE_CONFIG.SHEETS.INTEGRATIONS);
+  var visibleIds={SHOPPING:true,MONEY_WALLET:true};
+  var businesses=coreReadRows_(CORE_CONFIG.SHEETS.BUSINESSES).filter(function(row){return !!visibleIds[String(row.BusinessID||'')];});
+  var integrations=coreReadRows_(CORE_CONFIG.SHEETS.INTEGRATIONS).filter(function(row){return !!visibleIds[String(row.BusinessID||'')];});
   var approvals=coreReadRows_(CORE_CONFIG.SHEETS.APPROVALS);
   var notifications=coreReadRows_(CORE_CONFIG.SHEETS.NOTIFICATIONS);
   var snapshots=coreReadRows_(CORE_CONFIG.SHEETS.FINANCIAL_SNAPSHOTS);
@@ -41,6 +42,10 @@ function coreRegistry_(input) {
   var sheet=map[name];
   if(!sheet) throw new Error('Unsupported Core registry.');
   var rows=coreReadRows_(sheet);
+  if(name==='BUSINESSES'||name==='INTEGRATIONS'){
+    var visible={SHOPPING:true,MONEY_WALLET:true};
+    rows=rows.filter(function(row){return !!visible[String(row.BusinessID||'')];});
+  }
   if(name==='AUDIT'||name==='SYNC_LOGS') rows=rows.slice(-250).reverse();
   return {registry:name,rows:rows};
 }
@@ -55,10 +60,11 @@ function coreSetupChecklist_() {
     {id:'CORE_WALLET_ADMIN_KEY',label:'Money Wallet connector credential',description:'Wallet Admin Key stored only in Core Script Properties.',status:props.getProperty('CORE_WALLET_ADMIN_KEY')?'COMPLETE':'PENDING'},
     {id:'CORE_SESSION_TTL_SECONDS',label:'Session lifetime',description:'Core session expiry policy.',status:'COMPLETE'}
   ];
-  var businesses=coreReadRows_(CORE_CONFIG.SHEETS.BUSINESSES);
-  var integrations=coreReadRows_(CORE_CONFIG.SHEETS.INTEGRATIONS);
-  items.push({id:'BUSINESS_REGISTRY',label:'Seven business areas registered',description:'Business registry records in Core.',status:businesses.length>=7?'COMPLETE':'PENDING'});
-  items.push({id:'BUSINESS_CONNECTORS',label:'Business connectors configured',description:'Each source system requires a reviewed, server-side adapter and authorization.',status:integrations.length>0&&integrations.every(function(x){return String(x.Status).toUpperCase()==='HEALTHY';})?'COMPLETE':'PENDING'});
+  var visible={SHOPPING:true,MONEY_WALLET:true};
+  var businesses=coreReadRows_(CORE_CONFIG.SHEETS.BUSINESSES).filter(function(row){return !!visible[String(row.BusinessID||'')];});
+  var integrations=coreReadRows_(CORE_CONFIG.SHEETS.INTEGRATIONS).filter(function(row){return !!visible[String(row.BusinessID||'')];});
+  items.push({id:'BUSINESS_REGISTRY',label:'Two approved business areas registered',description:'Shopping and Money Wallet are the active Core workspaces.',status:businesses.length>=2?'COMPLETE':'PENDING'});
+  items.push({id:'BUSINESS_CONNECTORS',label:'Shopping and Money Wallet connectors configured',description:'Both approved source systems require a reviewed, server-side adapter and authorization.',status:integrations.length===2&&integrations.every(function(x){return String(x.Status).toUpperCase()==='HEALTHY';})?'COMPLETE':'PENDING'});
   return items;
 }
 function coreSetupChecklist() {
