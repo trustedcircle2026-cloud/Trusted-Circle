@@ -47,9 +47,10 @@ function coreSeedBusinesses_() {
   var now = new Date().toISOString();
   // Core currently exposes only the two approved business workspaces.
   // Existing historical rows are retained in the sheet and are not deleted.
+  // Only Shopping is an active business workspace in Core.
+  // Historical Money Wallet records are retained in the database, not deleted.
   var units = [
-    ['SHOPPING','Shopping & Gift Vouchers','Commerce'],
-    ['MONEY_WALLET','Money Wallet','Wallet']
+    ['SHOPPING','Shopping & Gift Vouchers','Commerce']
   ];
   units.forEach(function(unit) {
     if (!known[unit[0]]) coreAppendObject_(CORE_CONFIG.SHEETS.BUSINESSES, {
