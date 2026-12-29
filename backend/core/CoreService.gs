@@ -51,6 +51,8 @@ function coreSetupChecklist_() {
     {id:'CORE_SPREADSHEET_ID',label:'Core database spreadsheet',description:'Dedicated Google Sheet connected to this Apps Script project.',status:props.getProperty('CORE_SPREADSHEET_ID')?'COMPLETE':'PENDING'},
     {id:'CORE_AUTH_API_URL',label:'Existing Admin authentication API',description:'Server-to-server verification endpoint ending in /exec.',status:props.getProperty('CORE_AUTH_API_URL')?'COMPLETE':'PENDING'},
     {id:'CORE_OWNER_EMAIL',label:'Super Owner email',description:'Authorized owner identity for Core access.',status:props.getProperty('CORE_OWNER_EMAIL')?'COMPLETE':'PENDING'},
+    {id:'CORE_WALLET_API_URL',label:'Money Wallet Web App URL',description:'Active Wallet Apps Script /exec URL used by the server-side connector.',status:props.getProperty('CORE_WALLET_API_URL')?'COMPLETE':'PENDING'},
+    {id:'CORE_WALLET_ADMIN_KEY',label:'Money Wallet connector credential',description:'Wallet Admin Key stored only in Core Script Properties.',status:props.getProperty('CORE_WALLET_ADMIN_KEY')?'COMPLETE':'PENDING'},
     {id:'CORE_SESSION_TTL_SECONDS',label:'Session lifetime',description:'Core session expiry policy.',status:'COMPLETE'}
   ];
   var businesses=coreReadRows_(CORE_CONFIG.SHEETS.BUSINESSES);
