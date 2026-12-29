@@ -1,10 +1,9 @@
-import React,{useEffect,useState} from 'react'
+import React,{useEffect,useMemo,useState} from 'react'
 import ReactDOM from 'react-dom/client'
 import {coreApi} from './core/core-api'
 import './core/core.css'
 
-const SESSION_KEY='tc_core_session'
-const USER_KEY='tc_core_user'
+const SESSION_KEY='tc_core_session',USER_KEY='tc_core_user'
 const ADMIN_EMAIL='trustedcircle2026@gmail.com'
 const LOGO='https://raw.githubusercontent.com/trustedcircle2026-cloud/Trusted-Circle/main/Logo%20new.jpg'
 const units=[
@@ -18,95 +17,120 @@ const units=[
 ]
 const nav=['Command Centre','Business Management','Finance & Treasury','People & Access','Operations','Approval Centre','Analytics & Reports','Risk & Compliance','Integrations & Health','Core Settings']
 const navIcons=['◫','◉','₹','♙','⌘','✓','▥','◇','⌁','⚙']
-
+const descriptions={
+ 'Command Centre':'Group-wide executive summary and system health.',
+ 'Business Management':'Business registry, ownership and connector readiness.',
+ 'Finance & Treasury':'Consolidated financial snapshots and reconciliation visibility.',
+ 'People & Access':'Owner identity, roles, permissions and session controls.',
+ 'Operations':'Operational work queues, sync activity and notifications.',
+ 'Approval Centre':'Review and monitor actions awaiting owner approval.',
+ 'Analytics & Reports':'Available reporting snapshots and data coverage.',
+ 'Risk & Compliance':'Audit trail, control coverage and operational exceptions.',
+ 'Integrations & Health':'Connector registry, health status and sync readiness.',
+ 'Core Settings':'Core workspace configuration and security information.'
+}
+const money=v=>v===undefined||v===null||v===''?'—':new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(v)||0)
+const date=v=>{if(!v)return '—';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}
+const statusClass=v=>String(v||'UNKNOWN').toLowerCase().replace(/[^a-z0-9]+/g,'-')
 function CoreApp(){
  const [token,setToken]=useState(()=>sessionStorage.getItem(SESSION_KEY)||'')
  const [user,setUser]=useState(()=>{try{return JSON.parse(sessionStorage.getItem(USER_KEY)||'null')}catch{return null}})
  const [email,setEmail]=useState(ADMIN_EMAIL),[password,setPassword]=useState('')
  const [showPassword,setShowPassword]=useState(false),[loading,setLoading]=useState(false)
  const [error,setError]=useState(''),[notice,setNotice]=useState('')
- const [active,setActive]=useState('Command Centre'),[lastChecked,setLastChecked]=useState(''),[dashboard,setDashboard]=useState(null),[loginStep,setLoginStep]=useState('credentials'),[challengeId,setChallengeId]=useState(''),[otp,setOtp]=useState('')
+ const [active,setActive]=useState('Command Centre'),[lastChecked,setLastChecked]=useState('')
+ const [dashboard,setDashboard]=useState(null),[loginStep,setLoginStep]=useState('credentials'),[challengeId,setChallengeId]=useState(''),[otp,setOtp]=useState('')
+ const [registry,setRegistry]=useState([]),[registryLoading,setRegistryLoading]=useState(false),[registryError,setRegistryError]=useState('')
+ const [query,setQuery]=useState(''),[selectedBusiness,setSelectedBusiness]=useState(null)
+ const [refreshing,setRefreshing]=useState(false)
+ async function loadDashboard(currentToken=token){
+  const result=await coreApi.dashboard(currentToken)
+  setDashboard(result);setUser(result.owner||result.admin||user)
+  setLastChecked(new Date().toLocaleTimeString())
+  return result
+ }
  useEffect(()=>{
   if(!token)return
   let cancelled=false
-  ;(async()=>{try{
-   const result=await coreApi.dashboard(token)
-   if(cancelled)return
-   const admin=result&&(result.owner||result.admin)
-   if(!admin)throw new Error('Session validation failed.')
-   setUser(admin);sessionStorage.setItem(USER_KEY,JSON.stringify(admin));setDashboard(result);setLastChecked(new Date().toLocaleTimeString())
-  }catch(e){
-   if(cancelled)return
-   sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(USER_KEY);setToken('');setUser(null)
-   setError('Your administrator session has expired. Please sign in again.')
-  }})()
+  ;(async()=>{try{const result=await coreApi.dashboard(token);if(cancelled)return;const admin=result&&(result.owner||result.admin);if(!admin)throw new Error('Session validation failed.');setUser(admin);sessionStorage.setItem(USER_KEY,JSON.stringify(admin));setDashboard(result);setLastChecked(new Date().toLocaleTimeString())}catch(e){if(cancelled)return;sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(USER_KEY);setToken('');setUser(null);setError('Your administrator session has expired. Please sign in again.')}})()
   return()=>{cancelled=true}
  },[])
+ useEffect(()=>{
+  if(!token||!['Finance & Treasury','Approval Centre','Analytics & Reports','Risk & Compliance','Integrations & Health','Business Management'].includes(active))return
+  const key=active==='Finance & Treasury'||active==='Analytics & Reports'?'FINANCIAL_SNAPSHOTS':active==='Approval Centre'?'APPROVALS':active==='Risk & Compliance'?'AUDIT':active==='Integrations & Health'?'INTEGRATIONS':'BUSINESSES'
+  let cancelled=false;setRegistryLoading(true);setRegistryError('')
+  coreApi.registry(token,key).then(r=>{if(!cancelled)setRegistry(r.rows||[])}).catch(e=>{if(!cancelled)setRegistryError(e.message||'Unable to load registry.')}).finally(()=>{if(!cancelled)setRegistryLoading(false)})
+  return()=>{cancelled=true}
+ },[token,active])
+ async function refresh(){setRefreshing(true);try{await loadDashboard();setNotice('Core workspace refreshed.')}catch(e){setError(e.message||'Refresh failed.')}finally{setRefreshing(false)}}
  async function signIn(event){
   event.preventDefault();setLoading(true);setError('')
-  try{
-   let result
-   if(loginStep==='otp'){
-    result=await coreApi.verifyOtp(challengeId,otp)
-   }else{
-    result=await coreApi.login(email.trim(),password)
-    if(result&&result.requiresOtp){setChallengeId(result.challengeId);setLoginStep('otp');setPassword('');setNotice('A verification code has been sent to your administrator email.');return}
-   }
-   const account=result&&result.user||{}
-   if(['ADMIN','SUPER_OWNER'].indexOf(String(account.role||account.Role||'').toUpperCase())<0)throw new Error('This account is not authorized for Core.')
-   const session=result&&result.session&&result.session.token
-   if(!session)throw new Error('Authentication service did not return a valid session.')
-   sessionStorage.setItem(SESSION_KEY,session);sessionStorage.setItem(USER_KEY,JSON.stringify(account))
-   setToken(session);setUser(account);setPassword('');setNotice('Administrator sign-in successful.');setLastChecked(new Date().toLocaleTimeString())
+  try{let result;if(loginStep==='otp'){result=await coreApi.verifyOtp(challengeId,otp)}else{result=await coreApi.login(email.trim(),password);if(result&&result.requiresOtp){setChallengeId(result.challengeId);setLoginStep('otp');setPassword('');setNotice('A verification code has been sent to your administrator email.');return}}
+   const account=result&&result.user||{};if(['ADMIN','SUPER_OWNER'].indexOf(String(account.role||account.Role||'').toUpperCase())<0)throw new Error('This account is not authorized for Core.')
+   const session=result&&result.session&&result.session.token;if(!session)throw new Error('Authentication service did not return a valid session.')
+   sessionStorage.setItem(SESSION_KEY,session);sessionStorage.setItem(USER_KEY,JSON.stringify(account));setToken(session);setUser(account);setPassword('');setNotice('Administrator sign-in successful.');setLastChecked(new Date().toLocaleTimeString())
    try{const summary=await coreApi.dashboard(session);setDashboard(summary);setUser(summary.owner||summary.admin||account);sessionStorage.setItem(USER_KEY,JSON.stringify(summary.owner||summary.admin||account))}catch{}
-  }catch(e){setError(e&&e.message||'Unable to sign in. Please try again.')}
-  finally{setLoading(false)}
+  }catch(e){setError(e&&e.message||'Unable to sign in. Please try again.')}finally{setLoading(false)}
  }
- async function signOut(){
-  const current=token
-  sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(USER_KEY)
-  setToken('');setUser(null);setActive('Command Centre');setNotice('')
-  if(current){try{await coreApi.logout(current)}catch{}}
- }
+ async function signOut(){const current=token;sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(USER_KEY);setToken('');setUser(null);setActive('Command Centre');setNotice('');if(current){try{await coreApi.logout(current)}catch{}}}
  if(!token||!user)return <Login email={email} setEmail={setEmail} password={password} setPassword={setPassword} showPassword={showPassword} setShowPassword={setShowPassword} loading={loading} error={error} onSubmit={signIn} loginStep={loginStep} setLoginStep={setLoginStep} otp={otp} setOtp={setOtp}/>
+ const businesses=dashboard?.businesses||units.map(u=>({BusinessID:u.id,BusinessName:u.name,BusinessType:u.tag,Status:'REGISTERED'}))
+ const integrations=dashboard?.integrations||[]
+ const metrics=dashboard?.metrics||{}
+ const choose=(name)=>{setActive(name);setSelectedBusiness(null);setQuery('')}
  return <div className="core-app">
   <aside className="core-sidebar">
    <a className="core-brand" href="./Core.html"><img src={LOGO} alt="Trusted Circle"/><span><strong>Trusted Circle</strong><small>CORE</small></span></a>
    <div className="core-nav-label">EXECUTIVE WORKSPACE</div>
-   {nav.map((item,i)=><button key={item} className={'core-nav-item '+(active===item?'active':'')} onClick={()=>setActive(item)}><span className="core-nav-icon">{navIcons[i]}</span>{item}{item==='Approval Centre'&&<i>0</i>}</button>)}
-   <div className="core-sidebar-bottom"><div className="core-secure"><span></span>Authenticated admin session</div><button className="core-logout" onClick={signOut}>↗ <span>Sign out</span></button></div>
+   {nav.map((item,i)=><button key={item} className={'core-nav-item '+(active===item?'active':'')} onClick={()=>choose(item)}><span className="core-nav-icon">{navIcons[i]}</span>{item}{item==='Approval Centre'&&Number(metrics.pendingApprovals)>0&&<i>{metrics.pendingApprovals}</i>}</button>)}
+   <div className="core-sidebar-bottom"><div className="core-secure"><span></span>Authenticated owner session</div><button className="core-logout" onClick={signOut}>↗ <span>Sign out</span></button></div>
   </aside>
   <main className="core-main">
-   <header className="core-topbar"><div><span className="core-breadcrumb">TRUSTED CIRCLE</span><span className="core-slash">/</span><strong>{active}</strong></div><div className="core-top-user"><span className="core-live-dot"></span><span>Super Owner</span><b>{String(user.name||user.Name||user.email||'A').charAt(0).toUpperCase()}</b></div></header>
+   <header className="core-topbar"><div><span className="core-breadcrumb">TRUSTED CIRCLE</span><span className="core-slash">/</span><strong>{active}</strong></div><div className="core-top-actions"><button className="core-refresh" onClick={refresh} disabled={refreshing}>{refreshing?'Refreshing…':'↻ Refresh'}</button><div className="core-top-user"><span className="core-live-dot"></span><span>Super Owner</span><b>{String(user.name||user.Name||user.email||'A').charAt(0).toUpperCase()}</b></div></div></header>
    <section className="core-content">
-    <div className="core-welcome"><div><div className="core-eyebrow">PRIVATE EXECUTIVE WORKSPACE</div><h1>{active==='Command Centre'?'Good to have you back.':active}</h1><p>{active==='Command Centre'?'A consolidated view of your Trusted Circle businesses, controls and financial operations.':'Centralized oversight for '+active.toLowerCase()+'.'}</p></div><div className="core-date"><span>ACCESS STATUS</span><strong><i></i> Secure session active</strong><small>{lastChecked?'Verified '+lastChecked:'Administrator authenticated'}</small></div></div>
+    <div className="core-welcome"><div><div className="core-eyebrow">PRIVATE EXECUTIVE WORKSPACE</div><h1>{active==='Command Centre'?'Good to have you back.':active}</h1><p>{descriptions[active]}</p></div><div className="core-date"><span>ACCESS STATUS</span><strong><i></i> Secure session active</strong><small>{lastChecked?'Verified '+lastChecked:'Administrator authenticated'}</small></div></div>
     {notice&&<div className="core-notice">{notice}<button onClick={()=>setNotice('')}>Dismiss</button></div>}
-    <div className="core-section-heading"><div><span>GROUP OVERVIEW</span><h2>Business systems</h2></div><span className="core-count">07 BUSINESS AREAS</span></div>
-    <div className="core-unit-grid">{units.map((unit,index)=>{const connection=(dashboard&&dashboard.integrations||[]).find(item=>item.BusinessID===unit.id);const status=connection?connection.Status:'PENDING_SETUP';return <article className="core-unit-card" key={unit.name}><div className={'core-unit-mark mark-'+index}>{unit.mark}</div><div className="core-unit-tag">{unit.tag}</div><h3>{unit.name}</h3><p>{unit.detail}</p><div className="core-unit-foot"><span>{status.replace(/_/g,' ').toLowerCase()}</span><b>→</b></div></article>})}</div>
-    <div className="core-bottom-grid"><article className="core-info-card"><div className="core-info-icon">✓</div><div><span>ACCESS CONTROL</span><h3>Owner-only access</h3><p>Core uses the existing Trusted Circle administrator credentials. The password is verified by the existing backend and is never stored in this page.</p></div></article><article className="core-info-card"><div className="core-info-icon orange">⌁</div><div><span>INTEGRATION STATUS</span><h3>Business connections are next</h3><p>Each business system will be connected through a server-side integration layer with health checks, source references and audit records.</p></div></article></div>
+    {active==='Command Centre'&&<CommandCentre metrics={metrics} businesses={businesses} integrations={integrations} choose={choose} setSelectedBusiness={setSelectedBusiness} />}
+    {active==='Business Management'&&<BusinessPage businesses={businesses} integrations={integrations} query={query} setQuery={setQuery} loading={registryLoading} error={registryError} onSelect={setSelectedBusiness} selected={selectedBusiness} />}
+    {active==='Finance & Treasury'&&<FinancePage rows={registry} loading={registryLoading} error={registryError} />}
+    {active==='People & Access'&&<PeoplePage user={user} />}
+    {active==='Operations'&&<OperationsPage dashboard={dashboard} />}
+    {active==='Approval Centre'&&<ApprovalPage rows={registry} loading={registryLoading} error={registryError} />}
+    {active==='Analytics & Reports'&&<AnalyticsPage rows={registry} metrics={metrics} loading={registryLoading} error={registryError} />}
+    {active==='Risk & Compliance'&&<AuditPage rows={registry} loading={registryLoading} error={registryError} />}
+    {active==='Integrations & Health'&&<IntegrationPage rows={registry} loading={registryLoading} error={registryError} />}
+    {active==='Core Settings'&&<SettingsPage user={user} configured={coreApi.configured} />}
     <footer className="core-footer"><span>© {new Date().getFullYear()} Trusted Circle · Core</span><span>PRIVATE EXECUTIVE WORKSPACE</span></footer>
    </section>
   </main>
  </div>
 }
-
+function SectionHead({eyebrow,title,detail,action}){return <div className="core-page-head"><div><span>{eyebrow}</span><h2>{title}</h2>{detail&&<p>{detail}</p>}</div>{action}</div>}
+function Stat({label,value,detail}){return <article className="core-stat"><span>{label}</span><strong>{value??'—'}</strong><small>{detail}</small></article>}
+function Empty({title='No records available',detail='This section will show records after its source system is connected.'}){return <div className="core-empty"><div>○</div><strong>{title}</strong><p>{detail}</p></div>}
+function Table({columns,rows,empty,loading}){if(loading)return <div className="core-table-state">Loading records…</div>;if(!rows?.length)return <Empty title={empty||'No records yet'}/>;return <div className="core-table-wrap"><table className="core-table"><thead><tr>{columns.map(c=><th key={c.key}>{c.label}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={r.AuditID||r.ApprovalID||r.SnapshotID||r.IntegrationID||r.BusinessID||i}>{columns.map(c=><td key={c.key}>{c.render?c.render(r[c.key],r):r[c.key]??'—'}</td>)}</tr>)}</tbody></table></div>}
+function CommandCentre({metrics,businesses,integrations,choose,setSelectedBusiness}){return <>
+ <div className="core-stat-grid"><Stat label="REGISTERED BUSINESSES" value={metrics.registeredBusinesses??businesses.length} detail="Business areas in registry"/><Stat label="HEALTHY CONNECTIONS" value={metrics.healthyIntegrations??0} detail="Verified healthy integrations"/><Stat label="PENDING APPROVALS" value={metrics.pendingApprovals??0} detail="Awaiting owner review"/><Stat label="FINANCIAL SNAPSHOTS" value={metrics.financialSnapshots??0} detail="Imported reporting periods"/></div>
+ <SectionHead eyebrow="GROUP OVERVIEW" title="Business systems" detail="Select a business to review its registration and connection readiness." action={<button className="core-text-action" onClick={()=>choose('Business Management')}>Manage registry →</button>}/>
+ <div className="core-unit-grid">{units.map((u,i)=>{const b=businesses.find(x=>x.BusinessID===u.id)||{};const con=integrations.find(x=>x.BusinessID===u.id)||{};return <button className="core-unit-card core-unit-button" key={u.id} onClick={()=>{setSelectedBusiness(b);choose('Business Management')}}><div className={'core-unit-mark mark-'+i}>{u.mark}</div><div className="core-unit-tag">{u.tag}</div><h3>{b.BusinessName||u.name}</h3><p>{u.detail}</p><div className="core-unit-foot"><span className={'core-status '+statusClass(con.Status||'NOT_CONFIGURED')}>{String(con.Status||'NOT_CONFIGURED').replace(/_/g,' ')}</span><b>→</b></div></button>})}</div>
+ <div className="core-bottom-grid"><article className="core-info-card"><div className="core-info-icon">✓</div><div><span>ACCESS CONTROL</span><h3>Owner-only workspace</h3><p>Core is restricted to the configured Super Owner account. Access events and sensitive actions are intended to be recorded in the Core audit register.</p></div></article><article className="core-info-card"><div className="core-info-icon orange">⌁</div><div><span>INTEGRATION STATUS</span><h3>Connectors awaiting setup</h3><p>Business data is not treated as live until its source connector is configured, authorized and health-checked.</p></div></article></div>
+ </>}
+function BusinessPage({businesses,integrations,query,setQuery,loading,error,onSelect,selected}){const filtered=businesses.filter(b=>(b.BusinessName+' '+b.BusinessID+' '+b.BusinessType).toLowerCase().includes(query.toLowerCase()));const current=selected&&businesses.find(b=>b.BusinessID===selected.BusinessID);return <>
+ <SectionHead eyebrow="BUSINESS REGISTER" title="Registered business areas" detail="Seven business units are registered. Live operational data remains with each source application until connectors are configured."/>
+ <div className="core-toolbar"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search business name or ID…"/><span>{filtered.length} records</span></div>
+ {error&&<div className="core-inline-error">{error}</div>}
+ <div className="core-business-list">{filtered.map(b=>{const c=integrations.find(x=>x.BusinessID===b.BusinessID)||{};return <button className={'core-business-row '+(current?.BusinessID===b.BusinessID?'selected':'')} key={b.BusinessID} onClick={()=>onSelect(b)}><span className="core-business-monogram">{String(b.BusinessName||'?').charAt(0)}</span><span className="core-business-name"><strong>{b.BusinessName}</strong><small>{b.BusinessID} · {b.BusinessType||'Business'}</small></span><span className={'core-status '+statusClass(c.Status||'NOT_CONFIGURED')}>{String(c.Status||'NOT_CONFIGURED').replace(/_/g,' ')}</span><b>→</b></button>})}</div>
+ {current&&<div className="core-detail-panel"><div className="core-panel-top"><div><span>BUSINESS PROFILE</span><h3>{current.BusinessName}</h3></div><button onClick={()=>onSelect(null)}>Close ×</button></div><div className="core-detail-grid"><div><small>Business ID</small><strong>{current.BusinessID}</strong></div><div><small>Business type</small><strong>{current.BusinessType||'—'}</strong></div><div><small>Registry status</small><strong>{current.Status||'REGISTERED'}</strong></div><div><small>Owner</small><strong>{current.Owner||'—'}</strong></div></div><p>{current.Notes||'No additional business notes have been recorded.'}</p><p className="core-muted-note">Operational data, balances and write actions will appear here after a verified connector is configured.</p></div>}
+ </>}
+function FinancePage({rows,loading,error}){const total=rows.reduce((s,r)=>s+(Number(r.Amount)||0),0);return <><div className="core-stat-grid"><Stat label="SNAPSHOT RECORDS" value={rows.length} detail="Imported financial entries"/><Stat label="NET SNAPSHOT TOTAL" value={rows.length?money(total):'—'} detail="Sum of currently loaded snapshot rows"/><Stat label="RECONCILIATION" value={rows.length?rows.filter(r=>String(r.ReconciliationStatus).toUpperCase()==='RECONCILED').length+' reconciled':'—'} detail="Based on source status"/></div><SectionHead eyebrow="TREASURY VISIBILITY" title="Financial snapshots" detail="Read-only consolidated records imported from connected business systems."/><p className="core-data-warning">No balances are estimated. Values appear only when verified source snapshots are imported.</p>{error&&<div className="core-inline-error">{error}</div>}<Table loading={loading} rows={rows} empty="No financial snapshots imported" columns={[{key:'BusinessID',label:'Business'},{key:'PeriodStart',label:'Period start',render:v=>date(v)},{key:'PeriodEnd',label:'Period end',render:v=>date(v)},{key:'Category',label:'Category'},{key:'Amount',label:'Amount',render:v=>money(v)},{key:'ReconciliationStatus',label:'Reconciliation',render:v=><span className={'core-status '+statusClass(v)}>{v||'—'}</span>}]}/></>}
+function PeoplePage({user}){return <><SectionHead eyebrow="IDENTITY & GOVERNANCE" title="People and access" detail="Current Core identity and access policy."/><div className="core-profile-card"><div className="core-profile-avatar">{String(user.name||user.Name||user.email||'S').charAt(0).toUpperCase()}</div><div><span>AUTHENTICATED OWNER</span><h3>{user.name||user.Name||'Super Owner'}</h3><p>{user.email||user.Email||'—'}</p></div><b className="core-status healthy">ACTIVE SESSION</b></div><div className="core-stat-grid"><Stat label="CORE ROLE" value="SUPER OWNER" detail="Full Core workspace authority"/><Stat label="ACCESS MODEL" value="Restricted" detail="No public registration"/><Stat label="SESSION" value="Authenticated" detail="Session validation on load"/></div><SectionHead eyebrow="PERMISSION MODEL" title="Owner permissions" detail="Seeded Core permissions are stored in the CorePermissions register."/><div className="core-permission-grid">{['Dashboard','Businesses','Finance','People','Operations','Approvals','Analytics','Compliance','Integrations','Settings'].map(x=><div key={x}><strong>{x}</strong><span>Read · Manage · Approve</span></div>)}</div><p className="core-data-warning">Additional staff accounts, role assignment and invitation workflows are not enabled in this owner-only stage.</p></>}
+function OperationsPage({dashboard}){const notifications=dashboard?.notifications||[];return <><div className="core-stat-grid"><Stat label="UNREAD NOTIFICATIONS" value={dashboard?.metrics?.unreadNotifications??0} detail="Core notifications"/><Stat label="SYNC LOGS" value="—" detail="Awaiting connector activity"/><Stat label="BUSINESS WORK QUEUES" value="7" detail="Registered work areas"/></div><SectionHead eyebrow="OPERATING PULSE" title="Operational notifications" detail="System notifications recorded in the Core database."/><div className="core-notification-list">{notifications.length?notifications.map((n,i)=><article key={n.NotificationID||i}><span className={'core-priority '+statusClass(n.Priority)}>{n.Priority||'INFO'}</span><div><strong>{n.Title||'Notification'}</strong><p>{n.Message||'—'}</p><small>{date(n.CreatedAt)}</small></div></article>):<Empty title="No operational notifications" detail="Connector events and work queue notifications will be listed here when available."/></div><SectionHead eyebrow="WORKFLOW COVERAGE" title="Operational modules"/><div className="core-module-grid">{['Orders & fulfilment','Wallet operations','Agent servicing','Accounting close','Trading activity','ERP worklists'].map(x=><div key={x}><strong>{x}</strong><span>Source connector required</span></div>)}</div></>}
+function ApprovalPage({rows,loading,error}){const pending=rows.filter(r=>String(r.Status).toUpperCase()==='PENDING');return <><div className="core-stat-grid"><Stat label="TOTAL REQUESTS" value={rows.length} detail="Approval register"/><Stat label="PENDING" value={pending.length} detail="Awaiting owner review"/><Stat label="APPROVED / REJECTED" value={rows.filter(r=>['APPROVED','REJECTED'].includes(String(r.Status).toUpperCase())).length} detail="Recorded decisions"/></div><SectionHead eyebrow="OWNER DECISION QUEUE" title="Approval requests" detail="Review-only register in this stage. Execution and decision actions will be enabled with approved source-system workflows."/><p className="core-data-warning">No approval action is simulated here. Decisions must not be recorded until the source operation and authorization flow are connected.</p>{error&&<div className="core-inline-error">{error}</div>}<Table loading={loading} rows={rows} empty="No approval requests" columns={[{key:'ActionType',label:'Action'},{key:'BusinessID',label:'Business'},{key:'Summary',label:'Summary'},{key:'Amount',label:'Amount',render:v=>v?money(v):'—'},{key:'RiskLevel',label:'Risk'},{key:'Status',label:'Status',render:v=><span className={'core-status '+statusClass(v)}>{v||'—'}</span>},{key:'RequestedAt',label:'Requested',render:v=>date(v)}]}/></>}
+function AnalyticsPage({rows,metrics,loading,error}){const byBusiness={};rows.forEach(r=>{const k=r.BusinessID||'Unassigned';byBusiness[k]=(byBusiness[k]||0)+1});return <><div className="core-stat-grid"><Stat label="SNAPSHOT COVERAGE" value={rows.length} detail="Financial snapshot rows"/><Stat label="REGISTERED BUSINESSES" value={metrics.registeredBusinesses??7} detail="In business registry"/><Stat label="CONNECTED SYSTEMS" value={metrics.configuredIntegrations??0} detail="Configured integrations"/><Stat label="HEALTHY SYSTEMS" value={metrics.healthyIntegrations??0} detail="Healthy integrations"/></div><SectionHead eyebrow="GROUP REPORTING" title="Analytics data coverage" detail="Coverage counts are derived from the records currently available in Core."/><Table loading={loading} rows={Object.entries(byBusiness).map(([BusinessID,Records])=>({BusinessID,Records}))} empty="No reporting data yet" columns={[{key:'BusinessID',label:'Business'},{key:'Records',label:'Snapshot records'}]}/>{error&&<div className="core-inline-error">{error}</div>}<p className="core-data-warning">Trend charts, profit-and-loss consolidation and KPI comparisons require verified historical data from the business connectors.</p></>}
+function AuditPage({rows,loading,error}){return <><SectionHead eyebrow="CONTROL EVIDENCE" title="Core audit trail" detail="Recent events recorded by the Core application."/><p className="core-data-warning">Application audit records are append-only through Core, but Google Sheets is not tamper-proof immutable storage.</p>{error&&<div className="core-inline-error">{error}</div>}<Table loading={loading} rows={rows} empty="No audit events recorded" columns={[{key:'CreatedAt',label:'Timestamp',render:v=>date(v)},{key:'ActorEmail',label:'Actor'},{key:'Action',label:'Action'},{key:'EntityType',label:'Entity type'},{key:'EntityID',label:'Entity ID'},{key:'Result',label:'Result'},{key:'MetadataJSON',label:'Details',render:v=><span className="core-mono">{v||'—'}</span>}]}/></>}
+function IntegrationPage({rows,loading,error}){const healthy=rows.filter(r=>String(r.Status).toUpperCase()==='HEALTHY').length;return <><div className="core-stat-grid"><Stat label="REGISTERED CONNECTORS" value={rows.length} detail="Integration registry"/><Stat label="HEALTHY" value={healthy} detail="Last reported healthy"/><Stat label="NOT CONFIGURED" value={rows.filter(r=>String(r.Status).toUpperCase()==='NOT_CONFIGURED').length} detail="Awaiting secure setup"/></div><SectionHead eyebrow="SYSTEM CONNECTIVITY" title="Integration health" detail="Server-side connectors and their latest reported status."/><p className="core-data-warning">Endpoint credentials are intentionally not displayed in this workspace. Health status is not inferred from a configured URL.</p>{error&&<div className="core-inline-error">{error}</div>}<Table loading={loading} rows={rows} empty="No integrations registered" columns={[{key:'BusinessID',label:'Business'},{key:'IntegrationName',label:'Connector'},{key:'AuthMode',label:'Auth mode'},{key:'Status',label:'Status',render:v=><span className={'core-status '+statusClass(v)}>{String(v||'UNKNOWN').replace(/_/g,' ')}</span>},{key:'LastHealthCheckAt',label:'Last health check',render:v=>date(v)},{key:'LastSyncAt',label:'Last sync',render:v=>date(v)},{key:'LastError',label:'Last issue'}]}/></>}
+function SettingsPage({user,configured}){return <><SectionHead eyebrow="WORKSPACE CONFIGURATION" title="Core settings" detail="Configuration status for this Core deployment."/><div className="core-settings-list"><div><span>Workspace</span><strong>Trusted Circle Core</strong></div><div><span>Access policy</span><strong>Super Owner only</strong></div><div><span>Authenticated account</span><strong>{user.email||user.Email||'—'}</strong></div><div><span>Core API endpoint</span><strong>{configured?'Configured':'Fallback mode — dedicated Core API not configured'}</strong></div><div><span>Session storage</span><strong>Browser session storage + server-side session validation</strong></div><div><span>Business integrations</span><strong>Not configured until individually authorized</strong></div></div><p className="core-data-warning">Secrets, spreadsheet IDs and API credentials must remain in Apps Script Script Properties. Do not enter them into this page or commit them to GitHub.</p></>}
 function Login({email,setEmail,password,setPassword,showPassword,setShowPassword,loading,error,onSubmit,loginStep,setLoginStep,otp,setOtp}){
- return <div className="core-login-shell">
-  <section className="core-login-story"><a className="core-brand core-brand-light" href="./Core.html"><img src={LOGO} alt="Trusted Circle"/><span><strong>Trusted Circle</strong><small>CORE</small></span></a><div className="core-story-copy"><span className="core-story-kicker">PRIVATE EXECUTIVE WORKSPACE</span><h1>One circle.<br/>A clearer view<br/>of everything.</h1><p>One secure command workspace for group oversight, financial visibility and controlled operations across Trusted Circle.</p><div className="core-story-pills"><span>Group visibility</span><span>Owner-led control</span><span>Connected systems</span></div></div><div className="core-story-foot">PRIVATE BY DESIGN <span>·</span> TRUSTED CIRCLE CORE</div></section>
-  <main className="core-login-main"><div className="core-login-card"><div className="core-login-mobile-brand"><img src={LOGO} alt="Trusted Circle"/><strong>Trusted Circle</strong></div><div className="core-login-kicker"><i></i> SUPER OWNER ACCESS</div><h2>{loginStep==='otp'?'Verify your sign-in':'Welcome to Core'}</h2><p className="core-login-intro">{loginStep==='otp'?'Enter the six-digit code sent to your administrator email. It expires in five minutes.':'Sign in with your existing Trusted Circle Admin Portal credentials.'}</p>
-   <form onSubmit={onSubmit}>
-    {loginStep==='otp'?<>
-     <label htmlFor="core-otp">Six-digit verification code</label><input id="core-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength="6" pattern="[0-9]{6}" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="Enter 6-digit code" required/>
-     <button type="button" className="core-back-login" onClick={()=>{setLoginStep('credentials');setOtp('');setError('')}}>← Back to administrator sign in</button>
-    </>:<>
-     <label htmlFor="core-email">Admin email</label><input id="core-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" required/>
-     <label htmlFor="core-password">Admin password</label><div className="core-password-wrap"><input id="core-password" type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required/><button type="button" onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Hide':'Show'}</button></div>
-    </>}
-    {error&&<div className="core-error" role="alert">{error}</div>}
-    <button className="core-submit" disabled={loading|| (loginStep==='otp'&&otp.length!==6)}>{loading?<span className="core-spinner"></span>:null}{loading?'Verifying…':loginStep==='otp'?'Verify and continue':'Sign in securely'} <b>→</b></button>
-   </form>
-   <div className="core-login-security"><span>◆</span> Credentials verified by Trusted Circle's existing admin backend.</div><div className="core-login-foot">No public registration <span>·</span> Authorized administrator only</div>
-  </div></main>
- </div>
+ return <div className="core-login-shell"><section className="core-login-story"><a className="core-brand core-brand-light" href="./Core.html"><img src={LOGO} alt="Trusted Circle"/><span><strong>Trusted Circle</strong><small>CORE</small></span></a><div className="core-story-copy"><span className="core-story-kicker">PRIVATE EXECUTIVE WORKSPACE</span><h1>One circle.<br/>A clearer view<br/>of everything.</h1><p>One secure command workspace for group oversight, financial visibility and controlled operations across Trusted Circle.</p><div className="core-story-pills"><span>Group visibility</span><span>Owner-led control</span><span>Connected systems</span></div></div><div className="core-story-foot">PRIVATE BY DESIGN <span>·</span> TRUSTED CIRCLE CORE</div></section><main className="core-login-main"><div className="core-login-card"><div className="core-login-mobile-brand"><img src={LOGO} alt="Trusted Circle"/><strong>Trusted Circle</strong></div><div className="core-login-kicker"><i></i> SUPER OWNER ACCESS</div><h2>{loginStep==='otp'?'Verify your sign-in':'Welcome to Core'}</h2><p className="core-login-intro">{loginStep==='otp'?'Enter the six-digit code sent to your administrator email. It expires in five minutes.':'Sign in with your existing Trusted Circle Admin Portal credentials.'}</p><form onSubmit={onSubmit}>{loginStep==='otp'?<><label htmlFor="core-otp">Six-digit verification code</label><input id="core-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength="6" pattern="[0-9]{6}" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="Enter 6-digit code" required/><button type="button" className="core-back-login" onClick={()=>{setLoginStep('credentials');setOtp('');}}>← Back to administrator sign in</button></>:<><label htmlFor="core-email">Admin email</label><input id="core-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" required/><label htmlFor="core-password">Admin password</label><div className="core-password-wrap"><input id="core-password" type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required/><button type="button" onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Hide':'Show'}</button></div></>}{error&&<div className="core-error" role="alert">{error}</div>}<button className="core-submit" disabled={loading||(loginStep==='otp'&&otp.length!==6)}>{loading?<span className="core-spinner"></span>:null}{loading?'Verifying…':loginStep==='otp'?'Verify and continue':'Sign in securely'} <b>→</b></button></form><div className="core-login-security"><span>◆</span> Credentials verified by Trusted Circle's existing admin backend.</div><div className="core-login-foot">No public registration <span>·</span> Authorized administrator only</div></div></main></div>
 }
 ReactDOM.createRoot(document.getElementById('root')).render(<CoreApp/>)
