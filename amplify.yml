@@ -6,6 +6,7 @@ frontend:
         - npm install
     build:
       commands:
+        - export VITE_CORE_API_URL=https://script.google.com/macros/s/AKfycbyXiiE0nPM-FRVOdsHtyo1Onl-_PMtu0CR-ZElfsaQaMwrj3jb4zg9_cfCtEbX4yjp7Vg/exec
         - VITE_BASE=/ npm run build
   artifacts:
     baseDirectory: dist
