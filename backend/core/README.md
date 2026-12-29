@@ -134,3 +134,19 @@ The Shopping source project must also receive the latest `backend/apps-script/Ad
 The Core Apps Script project must be updated with the latest `AuthService.gs`, `CoreService.gs` and `Code.gs`, then redeployed as a new version. No Script Properties or spreadsheet IDs need to change.
 
 The Core API filters authentication hashes, OTP hashes, passwords, voucher codes/PINs and similar secrets from browser responses. Permanent customer deletion is intentionally blocked in this first Core workspace. Sensitive and irreversible actions should remain behind dedicated audited workflows.
+
+
+## Money Wallet connector (Stage 1 integration)
+
+The Money Wallet workspace now has a read-only live data connector. It retrieves wallet balances, transactions, payment-link stock, admin actions, sessions and audit history from the independent Wallet Apps Script. It does not write to the Wallet ledger or approve payments.
+
+1. Update the existing Wallet Apps Script with the latest `backend/wallet-app-script/Code.gs` and deploy a new version. Do not reset the Wallet spreadsheet.
+2. In the Core Apps Script project's Script Properties, add:
+   - `CORE_WALLET_API_URL`: the currently active Wallet Web App `/exec` URL from Apps Script → Deploy → Manage deployments.
+   - `CORE_WALLET_ADMIN_KEY`: the exact `WALLET_ADMIN_KEY` value already stored in the Wallet Apps Script properties.
+3. Save the Core project, authorise UrlFetchApp if prompted, and deploy a new Core Web App version.
+4. Sign out and back in to Core, then open Money Wallet and refresh.
+
+The Wallet key remains in Apps Script Script Properties and is only used by the Core server-side proxy. Never add it to GitHub or browser code. The connector's read-only action is `coreAdminRead`, with an explicit dataset allowlist and sensitive token/OTP fields removed.
+
+**Important:** The source repository has historically listed two different Wallet Web App URLs. Use the active URL shown in the Wallet Apps Script deployment manager, not an old README or source default.
