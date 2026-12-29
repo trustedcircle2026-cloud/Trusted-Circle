@@ -54,7 +54,6 @@ function CoreApp(){
    }
    const account=result&&result.user||{}
    if(['ADMIN','SUPER_OWNER'].indexOf(String(account.role||account.Role||'').toUpperCase())<0)throw new Error('This account is not authorized for Core.')
-   if(String(account.email||account.Email||email).toLowerCase()!==ADMIN_EMAIL)throw new Error('This administrator account is not authorized for Core.')
    const session=result&&result.session&&result.session.token
    if(!session)throw new Error('Authentication service did not return a valid session.')
    sessionStorage.setItem(SESSION_KEY,session);sessionStorage.setItem(USER_KEY,JSON.stringify(account))
@@ -97,7 +96,7 @@ function Login({email,setEmail,password,setPassword,showPassword,setShowPassword
   <main className="core-login-main"><div className="core-login-card"><div className="core-login-mobile-brand"><img src={LOGO} alt="Trusted Circle"/><strong>Trusted Circle</strong></div><div className="core-login-kicker"><i></i> SUPER OWNER ACCESS</div><h2>{loginStep==='otp'?'Verify your sign-in':'Welcome to Core'}</h2><p className="core-login-intro">{loginStep==='otp'?'Enter the six-digit code sent to your administrator email. It expires in five minutes.':'Sign in with your existing Trusted Circle Admin Portal credentials.'}</p>
    <form onSubmit={onSubmit}>
     {loginStep==='otp'?<>
-     <label htmlFor="core-otp">Six-digit verification code</label><input id="core-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength="6" pattern="[0-9]{6}" value={otp} onChange={e=>setOtp(e.target.value.replace(/\\D/g,'').slice(0,6))} placeholder="Enter 6-digit code" required/>
+     <label htmlFor="core-otp">Six-digit verification code</label><input id="core-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength="6" pattern="[0-9]{6}" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="Enter 6-digit code" required/>
      <button type="button" className="core-back-login" onClick={()=>{setLoginStep('credentials');setOtp('');setError('')}}>← Back to administrator sign in</button>
     </>:<>
      <label htmlFor="core-email">Admin email</label><input id="core-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" required/>
