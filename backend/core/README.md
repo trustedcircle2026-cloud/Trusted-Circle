@@ -6,7 +6,7 @@ This folder is the standalone Apps Script backend source for the Core executive 
 
 - Creates a dedicated Core spreadsheet schema, separate from the Shopping/ERP operational spreadsheet.
 - Uses the existing Trusted Circle Admin API to verify the existing Admin email/password. Do not copy the Admin password into this project.
-- Issues a separate Core session after successful owner authentication.
+- Requires the existing Admin password plus a one-time email verification code before issuing a separate Core session.
 - Stores only a SHA-256 hash of each Core session token.
 - Restricts sign-in to the configured Super Owner email.
 - Applies a five-failed-attempt / 15-minute sign-in throttle.
@@ -61,7 +61,7 @@ The setup seeds seven business areas and marks their connectors NOT_CONFIGURED. 
 3. Set access to Anyone so the public web-app endpoint can receive the login request. Access to data is still gated by the existing Admin credential verification and the Core owner session.
 4. Deploy and copy the Web App URL ending in /exec.
 
-The endpoint supports POST JSON actions: coreLogin, coreMe, coreDashboard, coreRegistry, coreRecordAudit, and coreLogout. GET ?action=health returns a non-sensitive health response.
+The first sign-in request validates the existing Admin password and emails a six-digit code to the configured Super Owner address. The browser then submits that code to coreVerifyOtp. The code expires after five minutes and allows up to five attempts. Authorize the Mail service when prompted during the first OTP send. The endpoint supports POST JSON actions: coreLogin, coreVerifyOtp, coreMe, coreDashboard, coreRegistry, coreRecordAudit, and coreLogout. GET ?action=health returns a non-sensitive health response.
 
 ## 5. Connect the Core frontend
 
@@ -76,7 +76,7 @@ The deployment workflow injects this public endpoint URL at build time. It is no
 ## Security and operational notes
 
 - Never commit spreadsheet IDs, credentials, API keys, or session tokens.
-- The Core backend calls the existing Admin API server-to-server for password verification. The delegated Admin session token remains server-side and is not sent to the browser; Core issues its own browser session. The delegated Admin session expires under the existing Admin session policy.
+- The Core backend calls the existing Admin API server-to-server for password verification. The delegated Admin session token remains server-side and is not sent to the browser; Core issues its own browser session. The delegated Admin session expires under the existing Admin session policy. Core additionally requires an email OTP second factor.
 - Keep the Core spreadsheet restricted to the Super Owner and trusted maintainers. Apps Script web-app access does not grant spreadsheet access.
 - Core audit logs are append-only through this application, but Google Sheets is not tamper-proof immutable storage. Use a dedicated audit datastore if regulatory-grade immutability is required.
 - This stage provisions registry and management foundations only. Business connectors, financial synchronization, approval execution and source-system write operations are later stages.
