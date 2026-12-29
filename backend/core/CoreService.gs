@@ -208,3 +208,22 @@ function coreShoppingSanitize_(value) {
   }
   return value;
 }
+
+/** Secure server-side bridge to the independent Money Wallet Apps Script. */
+function coreMoneyWalletData_(input){
+  var owner=coreAuthenticate_(input.token);
+  var props=coreProperties_();
+  var url=String(props.getProperty('CORE_WALLET_API_URL')||'').trim();
+  var key=String(props.getProperty('CORE_WALLET_ADMIN_KEY')||'').trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)) throw new Error('Configure CORE_WALLET_API_URL in Core Apps Script properties with the active Wallet /exec URL.');
+  if(!key) throw new Error('Configure CORE_WALLET_ADMIN_KEY in Core Apps Script properties. Use the existing Wallet Admin Key; never put it in GitHub or the browser.');
+  var table=String(input.table||'').trim();
+  var allowed=['wallets','transactions','paymentLinks','adminActions','audit','users','sessions'];
+  if(allowed.indexOf(table)<0) throw new Error('Unsupported Money Wallet dataset.');
+  var response=UrlFetchApp.fetch(url,{method:'post',contentType:'text/plain;charset=UTF-8',payload:JSON.stringify({action:'coreAdminRead',adminKey:key,table:table}),followRedirects:true,muteHttpExceptions:true});
+  var parsed;
+  try{parsed=JSON.parse(response.getContentText());}catch(e){throw new Error('Wallet source returned an unreadable response. Confirm its latest Web App deployment.');}
+  if(response.getResponseCode()<200||response.getResponseCode()>=300||!parsed||parsed.ok!==true) throw new Error(parsed&&parsed.error||'Wallet source rejected the Core data request.');
+  coreAppendAudit_(owner.Email,'MONEY_WALLET_DATA_READ','MONEY_WALLET',table,'SUCCESS',{returned:parsed.data&&parsed.data.returned||0});
+  return parsed.data||{};
+}
