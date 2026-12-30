@@ -23,6 +23,7 @@ CORE_HEADERS.InvestmentLedger = ['LedgerID','InvestorID','EntryType','ProductTyp
 CORE_HEADERS.InvestmentRequests = ['RequestID','InvestorID','RequestType','Amount','Status','Notes','CreatedAt','UpdatedAt'];
 CORE_HEADERS.InvestmentPayments = ['RequestID','InvestorID','ProductType','TenureMonths','PayoutFrequency','Amount','Currency','PaymentButtonID','PaymentID','EventID','Status','InvestorEmail','InvestorMobile','CreatedAt','UpdatedAt','FailureReason'];
 CORE_HEADERS.InvestmentWebhookEvents = ['EventID','PaymentID','EventName','RequestID','ProcessingStatus','PayloadJSON','CreatedAt'];
+CORE_HEADERS.InvestmentAccounts = ['AccountID','InvestorID','RequestID','PaymentID','ProductType','TenureMonths','PayoutFrequency','AmountReceived','Currency','RatePercent','StartDate','MaturityDate','Status','CreatedAt'];
 
 function setupCore() {
   var ss = coreSpreadsheet_();
