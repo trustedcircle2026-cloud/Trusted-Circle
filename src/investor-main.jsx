@@ -7,7 +7,7 @@ async function call(action,params={}){if(!API)throw Error('Investor backend is n
 function fileData(file){return new Promise((resolve,reject)=>{if(!file)return reject(Error('Select the required file.'));if(file.size>2500000)return reject(Error('Each document must be 2.5 MB or smaller.'));const reader=new FileReader();reader.onload=()=>resolve({name:file.name,data:reader.result});reader.onerror=()=>reject(Error('Unable to read selected file.'));reader.readAsDataURL(file)})}
 
 function dateOnly(value){const [y,m,d]=String(value).split('-').map(Number);return new Date(Date.UTC(y,m-1,d))}
-function isoDate(date){return date.toISOString().slice(0,10)}
+function isoDate(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return `${y}-${m}-${d}`}
 function payoutSchedule(startDate,tenure,frequency){
  const start=dateOnly(startDate),interval={Monthly:1,Quarterly:3,Yearly:12}[frequency],end=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+tenure,25));
  const dates=[];let step=interval;
@@ -16,7 +16,8 @@ function payoutSchedule(startDate,tenure,frequency){
 }
 function InvestmentPlanner({onContinue}){
  const [showAllPayouts,setShowAllPayouts]=useState(false);
- const [product,setProduct]=useState('FD'),[tenure,setTenure]=useState(3),[amount,setAmount]=useState('1000'),[payout,setPayout]=useState('Quarterly'),[startDate,setStartDate]=useState(isoDate(new Date())),[quoting,setQuoting]=useState(false),[quoteError,setQuoteError]=useState('');
+ const [product,setProduct]=useState('FD'),[tenure,setTenure]=useState(3),[amount,setAmount]=useState('1000'),[payout,setPayout]=useState('Quarterly'),[quoting,setQuoting]=useState(false),[quoteError,setQuoteError]=useState('');
+ const startDate=isoDate(new Date());
  const rates={3:9,6:10,9:11,12:12},numericAmount=Number(amount);
  const validAmount=amount.trim()!==''&&Number.isInteger(numericAmount)&&numericAmount>=1000&&numericAmount<=10000&&numericAmount%1000===0;
  const rate=rates[tenure],payoutMonths={Monthly:1,Quarterly:3,Yearly:12}[payout],schedule=payoutSchedule(startDate,tenure,payout);
@@ -38,7 +39,7 @@ function InvestmentPlanner({onContinue}){
    <div className="ip-payout-schedule ip-payout-left"><div className="ip-payout-title"><b>Scheduled payout details</b><span>{cycles} payments</span></div><div className="ip-payout-table-wrap"><table className="ip-payout-table"><thead><tr><th>S.No.</th><th>Date</th><th>Amount</th></tr></thead><tbody>{schedule.slice(0,showAllPayouts?cycles:3).map((d,i)=>{const previous=i===0?0:(i===schedule.length-1?(schedule.length-1)*payoutMonths:(i*payoutMonths));const months=i===schedule.length-1?Math.max(1,tenure-previous):payoutMonths;const rowAmount=product==='FD'?numericAmount*rate*months/1200:totalInterest/cycles;return <tr key={d}><td>S.No. {i+1}</td><td>{new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td><td>{validAmount?payoutMoney(rowAmount):'—'}</td></tr>})}</tbody></table></div><div className="ip-payout-total"><span>Total estimated interest</span><b>{validAmount?payoutMoney(totalInterest):'—'}</b></div>{cycles>3&&<button type="button" className="ip-payout-expand" onClick={()=>setShowAllPayouts(v=>!v)}>{showAllPayouts?'Show less':'View all '+cycles+' payments'}</button>}</div>
   </div><div className="ip-estimate"><span className="ip-kicker">ESTIMATED PAYOUT</span><strong>{validAmount?money(payoutEstimate):'—'}</strong><small>Average per {payout.toLowerCase()} payout cycle</small>
    <div className="ip-estimate-row"><span>Applicable rate</span><b>{rate}% p.a.</b></div><div className="ip-estimate-row"><span>Total estimated interest</span><b>{validAmount?money(totalInterest):'—'}</b></div><div className="ip-estimate-row"><span>Number of payout dates</span><b>{cycles}</b></div><div className="ip-estimate-row"><span>Maturity date</span><b>{new Date(maturityDate+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</b></div><div className="ip-estimate-row"><span>{product==='FD'?'Principal':'Total contributions'}</span><b>{validAmount?money(product==='FD'?numericAmount:numericAmount*tenure):'—'}</b></div><div className="ip-estimate-total"><span>Indicative total value</span><b>{validAmount?money(maturity):'—'}</b></div>
-   <button type="button" className="ip-primary" disabled={!validAmount||!startDate||quoting} onClick={async()=>{setQuoting(true);setQuoteError('');try{const quote=await call('investmentQuote',{product,tenure,amount:numericAmount,payout,startDate});onContinue({...quote,maturity:quote.indicativeTotal});}catch(e){setQuoteError(e.message||'Unable to calculate the investment schedule.');}finally{setQuoting(false);}}}>{quoting?'Calculating securely…':'Review investment details'}</button>{quoteError&&<p className="ip-error">{quoteError}</p>}
+   <button type="button" className="ip-primary" disabled={!validAmount||quoting} onClick={async()=>{setQuoting(true);setQuoteError('');try{const quote=await call('investmentQuote',{product,tenure,amount:numericAmount,payout,startDate:isoDate(new Date())});onContinue({...quote,maturity:quote.indicativeTotal});}catch(e){setQuoteError(e.message||'Unable to calculate the investment schedule.');}finally{setQuoting(false);}}}>{quoting?'Calculating securely…':'Review investment details'}</button>{quoteError&&<p className="ip-error">{quoteError}</p>}
   </div></div></section>
 }
 
