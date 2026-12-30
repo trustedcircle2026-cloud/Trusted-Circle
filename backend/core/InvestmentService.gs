@@ -229,7 +229,6 @@ function investmentRazorpayWebhook_(input){
   if(coreReadRows_('InvestmentWebhookEvents').some(function(x){return String(x.EventID)===eventId;}))return{duplicate:true,credited:false};
   var status='REVIEW_REQUIRED',reason='',request=null;
   if(event!=='payment.captured'||String(p.status||'').toLowerCase()!=='captured')reason='Only captured payments can be credited.';
-  else if(!requestId)reason='Missing tc_investment_request_id payment note.';
   else{
    if(requestId){
     request=coreFindById_('InvestmentPayments','RequestID',requestId);
@@ -247,12 +246,12 @@ function investmentRazorpayWebhook_(input){
     else reason=candidates.length?'Multiple pending requests match this payment; manual review is required.':'Payment Button did not provide a request note and no unique recent request matched.';
    }
    if(!reason&&!request)reason='Investment request not found.';
-   else if(request.Status!=='PENDING_PAYMENT')reason='Investment request is not pending.';
-   else if(Number(p.amount)!==Number(request.Amount)*100)reason='Captured amount does not match request.';
-   else if(String(p.currency||'').toUpperCase()!=='INR'||String(request.Currency)!=='INR')reason='Currency mismatch.';
-   else if(investEmail_(p.email)!==investEmail_(request.InvestorEmail))reason='Payer email does not match investor email.';
-   else if(coreReadRows_('InvestmentPayments').some(function(x){return String(x.PaymentID)===paymentId&&paymentId!=='';}))reason='Payment ID already used.';
-    else if(coreReadRows_('InvestmentAccounts').some(function(x){return String(x.PaymentID)===paymentId&&paymentId!=='';}))reason='Payment is already linked to an investment account.';
+   else if(!reason&&request.Status!=='PENDING_PAYMENT')reason='Investment request is not pending.';
+   else if(!reason&&Number(p.amount)!==Number(request.Amount)*100)reason='Captured amount does not match request.';
+   else if(!reason&&(String(p.currency||'').toUpperCase()!=='INR'||String(request.Currency)!=='INR'))reason='Currency mismatch.';
+   else if(!reason&&investEmail_(p.email)!==investEmail_(request.InvestorEmail))reason='Payer email does not match investor email.';
+   else if(!reason&&coreReadRows_('InvestmentPayments').some(function(x){return String(x.PaymentID)===paymentId&&paymentId!=='';}))reason='Payment ID already used.';
+   else if(!reason&&coreReadRows_('InvestmentAccounts').some(function(x){return String(x.PaymentID)===paymentId&&paymentId!=='';}))reason='Payment is already linked to an investment account.';
   }
   if(!reason&&request){
    var now=investNow_();
