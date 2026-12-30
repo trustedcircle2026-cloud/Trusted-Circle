@@ -22,6 +22,7 @@ function doPost(e) {
       case 'investmentAdminSummary': result=investmentAdminSummary_(input); break;
       case 'investmentAdminInvestors': result=investmentAdminInvestors_(input); break;
       case 'investmentAdminReviewKyc': result=investmentAdminReviewKyc_(input); break;
+      case 'investmentAdminSetInvestorStatus': result=investmentAdminSetInvestorStatus_(input); break;
 
       case 'coreLogin': result=coreLogin_(input); break;
       case 'coreVerifyOtp': result=coreVerifyOtp_(input); break;
