@@ -1,6 +1,6 @@
 function coreDashboard_(input) {
   var owner=coreAuthenticate_(input.token);
-  var visibleIds={SHOPPING:true,INSURANCE:true};
+  var visibleIds={SHOPPING:true,INSURANCE:true,INVESTMENT:true};
   var businesses=coreReadRows_(CORE_CONFIG.SHEETS.BUSINESSES).filter(function(row){return !!visibleIds[String(row.BusinessID||'')];});
   var integrations=coreReadRows_(CORE_CONFIG.SHEETS.INTEGRATIONS).filter(function(row){return !!visibleIds[String(row.BusinessID||'')];});
   var approvals=coreReadRows_(CORE_CONFIG.SHEETS.APPROVALS);
@@ -43,7 +43,7 @@ function coreRegistry_(input) {
   if(!sheet) throw new Error('Unsupported Core registry.');
   var rows=coreReadRows_(sheet);
   if(name==='BUSINESSES'||name==='INTEGRATIONS'){
-    var visible={SHOPPING:true,INSURANCE:true};
+    var visible={SHOPPING:true,INSURANCE:true,INVESTMENT:true};
     rows=rows.filter(function(row){return !!visible[String(row.BusinessID||'')];});
   }
   if(name==='AUDIT'||name==='SYNC_LOGS') rows=rows.slice(-250).reverse();
