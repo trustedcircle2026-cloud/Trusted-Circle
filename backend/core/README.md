@@ -150,3 +150,39 @@ The Money Wallet workspace now has a read-only live data connector. It retrieves
 The Wallet key remains in Apps Script Script Properties and is only used by the Core server-side proxy. Never add it to GitHub or browser code. The connector's read-only action is `coreAdminRead`, with an explicit dataset allowlist and sensitive token/OTP fields removed.
 
 **Important:** The source repository has historically listed two different Wallet Web App URLs. Use the active URL shown in the Wallet Apps Script deployment manager, not an old README or source default.
+
+
+## Trusted Circle Invest — investor portal and KYC foundation
+
+The Investment module uses the **same Core spreadsheet** configured by `CORE_SPREADSHEET_ID` and the same Core Apps Script Web App. It adds these sheets when `setupCore()` is run:
+
+- `Investors` — investor profile, masked identity/bank references, KYC status and agreement acknowledgement.
+- `InvestorOtpChallenges` — hashed, expiring email OTP challenges.
+- `InvestorSessions` — hashed investor session tokens and expiry.
+- `InvestmentLedger` — investor-wise confirmed ledger entries (schema only; no public write route).
+- `InvestmentRequests` — future investor requests (schema only).
+
+### Deployment and authorization
+
+1. Copy the latest `backend/core/*.gs` files into the existing Core Apps Script project, including `InvestmentService.gs`.
+2. Confirm `CORE_SPREADSHEET_ID` points to the existing Core database spreadsheet.
+3. Run `setupCore()` once. It adds missing sheets and columns without clearing existing records.
+4. Deploy a **new version** of the Core Apps Script Web App, execute as the owner account, and retain the existing web app URL.
+5. Authorize the requested Google Sheets, Drive and Mail scopes when prompted. The first investor registration creates a private Drive folder named `Trusted Circle Invest - Private KYC` and stores its ID in `INVESTOR_KYC_FOLDER_ID`. Do not make this folder public.
+6. Confirm the frontend build environment variable `VITE_CORE_API_URL` is the active Core Apps Script `/exec` URL. The investor portal and admin dashboard use this same endpoint.
+7. Open `/Investor.html` for investor registration/login and `/Core/Investmentcore.html` for owner administration.
+
+### Current capabilities and safeguards
+
+- Email OTP registration and login; OTP expiry and attempt limits.
+- KYC submission with photo, PAN and Aadhaar image/PDF files (2.5 MB maximum each).
+- KYC files are stored in the private Drive folder; the Sheet stores file IDs and only the last four characters of PAN, Aadhaar and bank account number.
+- Investor sessions are stored as token hashes with expiry.
+- Owner-only investor directory, KYC review and audit records.
+- Investor dashboard reads confirmed entries from `InvestmentLedger`.
+
+### Not enabled yet
+
+No Razorpay investment order, payment webhook credit, income posting, investment withdrawal, sale/exit or return calculation is enabled. The existing Money Wallet Razorpay webhook must not credit an investment ledger. Investment-specific order references, payment purpose validation, webhook idempotency and accounting rules must be designed and tested separately after the investment product terms are approved.
+
+The agreement acknowledgement currently records the investor's typed legal name, consent, timestamp and agreement version. It is not represented as a legally certified electronic signature.
