@@ -12,6 +12,16 @@ function doPost(e) {
     var input=body?JSON.parse(body):(e&&e.parameter||{});
     var result,action=String(input.action||'');
     switch(action) {
+      case 'investorRequestOtp': result=investorRequestOtp_(input); break;
+      case 'investorVerifyOtp': result=investorVerifyOtp_(input); break;
+      case 'investorRegister': result=investorRegister_(input); break;
+      case 'investorLoginOtp': result=investorLoginOtp_(input); break;
+      case 'investorMe': result=investorMe_(input); break;
+      case 'investorDashboard': result=investorDashboard_(input); break;
+      case 'investorLogout': result=investorLogout_(input); break;
+      case 'investmentAdminSummary': result=investmentAdminSummary_(input); break;
+      case 'investmentAdminInvestors': result=investmentAdminInvestors_(input); break;
+
       case 'coreLogin': result=coreLogin_(input); break;
       case 'coreVerifyOtp': result=coreVerifyOtp_(input); break;
       case 'coreDashboard': result=coreDashboard_(input); break;
