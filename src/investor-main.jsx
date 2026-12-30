@@ -44,14 +44,14 @@ function InvestmentPlanner({onContinue}){
 }
 
 function InvestorWorkspace({data,token,busy,onLogout,onRefresh}){
- const [page,setPage]=useState('home'),[profileMenu,setProfileMenu]=useState(false),[modal,setModal]=useState(false),[terms,setTerms]=useState(false),[plan,setPlan]=useState(null),[supportOpen,setSupportOpen]=useState(false),[paymentRequest,setPaymentRequest]=useState(null),[paymentBusy,setPaymentBusy]=useState(false),[paymentError,setPaymentError]=useState(''),[showBalances,setShowBalances]=useState(false),[incomeCycle,setIncomeCycle]=useState('Monthly'),[edit,setEdit]=useState(''),[editVal,setEditVal]=useState(''),[bankVal,setBankVal]=useState({name:'',account:'',ifsc:'',upiId:''}),[otpId,setOtpId]=useState(''),[otp,setOtp]=useState(''),[emailStep,setEmailStep]=useState(''),[newEmail,setNewEmail]=useState(''),[editError,setEditError]=useState(''),[editBusy,setEditBusy]=useState(false),[revealed,setRevealed]=useState({}),[success,setSuccess]=useState('');
- const paymentMountRef=useRef(null);
+ const [page,setPage]=useState('home'),[profileMenu,setProfileMenu]=useState(false),[modal,setModal]=useState(false),[terms,setTerms]=useState(false),[plan,setPlan]=useState(null),[supportOpen,setSupportOpen]=useState(false),[paymentRequest,setPaymentRequest]=useState(null),[paymentBusy,setPaymentBusy]=useState(false),[paymentError,setPaymentError]=useState(''),[paymentStatus,setPaymentStatus]=useState(''),[paymentConfirmed,setPaymentConfirmed]=useState(false),[paymentChecking,setPaymentChecking]=useState(false),[showBalances,setShowBalances]=useState(false),[incomeCycle,setIncomeCycle]=useState('Monthly'),[edit,setEdit]=useState(''),[editVal,setEditVal]=useState(''),[bankVal,setBankVal]=useState({name:'',account:'',ifsc:'',upiId:''}),[otpId,setOtpId]=useState(''),[otp,setOtp]=useState(''),[emailStep,setEmailStep]=useState(''),[newEmail,setNewEmail]=useState(''),[editError,setEditError]=useState(''),[editBusy,setEditBusy]=useState(false),[revealed,setRevealed]=useState({}),[success,setSuccess]=useState('');
+ const paymentMountRef=useRef(null),paymentWatchRef=useRef(false);
  const nav=[['home','Home'],['fd-rd','FD/RD'],['holdings','Holdings'],['statements','Statements']];
  useEffect(()=>{if(!success)return;const timer=setTimeout(()=>setSuccess(''),8000);return()=>clearTimeout(timer)},[success]);
  useEffect(()=>{
   const mount=paymentMountRef.current;
   if(!mount||!paymentRequest)return;
-  mount.replaceChildren();
+  mount.replaceChildren();paymentWatchRef.current=false;
   const form=document.createElement('form');
   form.className='ip-razorpay-button-form';
   const script=document.createElement('script');
@@ -66,6 +66,32 @@ function InvestorWorkspace({data,token,busy,onLogout,onRefresh}){
   mount.appendChild(form);
   return()=>{mount.replaceChildren()};
  },[paymentRequest,data?.investor?.fullName,data?.investor?.email,data?.investor?.mobile]);
+ async function checkInvestmentPayment(){
+  if(!paymentRequest)return null;
+  const result=await call('investmentPaymentStatus',{token,requestId:paymentRequest.requestId});
+  const status=String(result.status||'PENDING_PAYMENT').toUpperCase();
+  setPaymentStatus(status);
+  if(status==='CONFIRMED'){
+   setPaymentConfirmed(true);setPaymentChecking(false);
+   await onRefresh();
+   return result;
+  }
+  if(status==='REVIEW_REQUIRED'||status==='FAILED'||status==='CANCELLED')setPaymentChecking(false);
+  return result;
+ }
+ async function watchInvestmentPayment(){
+  if(paymentWatchRef.current||paymentConfirmed)return;
+  paymentWatchRef.current=true;setPaymentChecking(true);setPaymentStatus('VERIFYING');
+  try{
+   for(let attempt=0;attempt<60;attempt++){
+    const result=await checkInvestmentPayment();
+    if(String(result?.status||'').toUpperCase()==='CONFIRMED'||['REVIEW_REQUIRED','FAILED','CANCELLED'].includes(String(result?.status||'').toUpperCase()))return;
+    await new Promise(resolve=>setTimeout(resolve,2500));
+   }
+   setPaymentStatus('PENDING_PAYMENT');setPaymentChecking(false);
+  }catch(error){setPaymentStatus('PENDING_PAYMENT');setPaymentChecking(false);}
+  finally{paymentWatchRef.current=false;}
+ }
  async function beginInvestmentPayment(){
   if(!terms||!plan||paymentBusy)return;
   setPaymentBusy(true);setPaymentError('');setPaymentRequest(null);
@@ -75,7 +101,7 @@ function InvestorWorkspace({data,token,busy,onLogout,onRefresh}){
     payout:plan.payout,startDate:plan.startDate
    });
    if(!created?.requestId||!created?.paymentButtonId)throw Error('Core did not return a valid payment request. No checkout was opened.');
-   setPaymentRequest(created);setSupportOpen(true);
+   setPaymentStatus('PENDING_PAYMENT');setPaymentConfirmed(false);setPaymentRequest(created);setSupportOpen(true);
   }catch(e){setPaymentError(e.message||'Unable to create the investment payment request.');}
   finally{setPaymentBusy(false)}
  }
@@ -102,7 +128,10 @@ function InvestorWorkspace({data,token,busy,onLogout,onRefresh}){
   </div>
   <footer className="ip-dashboard-footer" aria-hidden="true"></footer>
   {edit&&<div className="ip-modal-backdrop" onClick={()=>setEdit('')}><section className="ip-review-modal" onClick={e=>e.stopPropagation()}><button className="ip-modal-close" onClick={()=>setEdit('')}>Close</button><span className="ip-kicker">SECURE PROFILE UPDATE</span><h2>{edit==='email'?'Change registered email':edit==='mobile'?'Update mobile number':'Update bank details'}</h2>{edit==='mobile'&&!otpId&&<label>New mobile number<input inputMode="numeric" maxLength="10" value={editVal} onChange={e=>setEditVal(e.target.value.replace(/\D/g,''))}/></label>}{edit==='bank'&&!otpId&&<div className="ip-form-grid"><label>Bank name<input value={bankVal.name} onChange={e=>setBankVal(v=>({...v,name:e.target.value}))}/></label><label>Account number<input value={bankVal.account} onChange={e=>setBankVal(v=>({...v,account:e.target.value}))}/></label><label>IFSC<input value={bankVal.ifsc} onChange={e=>setBankVal(v=>({...v,ifsc:e.target.value.toUpperCase()}))}/></label><label>UPI ID<input value={bankVal.upiId} onChange={e=>setBankVal(v=>({...v,upiId:e.target.value}))}/></label></div>}{edit==='email'&&!otpId&&<label>New email address<input type="email" value={newEmail} onChange={e=>setNewEmail(e.target.value)}/></label>}{otpId&&<><p className="ip-muted">Enter the six-digit OTP sent to {edit==='email'?(emailStep==='OLD'?'your current email':'your new email'):'your registered email'}.</p><label>Email OTP<input inputMode="numeric" maxLength="6" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,''))}/></label></>}{editError&&<p className="ip-error">{editError}</p>}<button className="ip-primary" disabled={editBusy||(otpId&&otp.length!==6)} onClick={async()=>{setEditBusy(true);setEditError('');try{if(!otpId){let x;if(edit==='email'){if(!newEmail.includes('@'))throw new Error('Enter a valid new email.');x=await call('investorEmailChangeRequest',{token,step:'OLD'});setEmailStep('OLD');}else{x=await call('investorProfileChangeRequest',{token,field:edit.toUpperCase(),value:editVal,bank:bankVal});}setOtpId(x.challengeId);setOtp('');}else if(edit==='email'&&emailStep==='OLD'){await call('investorEmailChangeVerify',{token,challengeId:otpId,otp});const x=await call('investorEmailChangeRequest',{token,step:'NEW',email:newEmail});setOtpId(x.challengeId);setEmailStep('NEW');setOtp('');}else if(edit==='email'){await call('investorEmailChangeVerify',{token,challengeId:otpId,otp});setEdit('');setOtpId('');setSuccess('Email address updated successfully.');await onRefresh();}else{await call('investorProfileChangeVerify',{token,challengeId:otpId,otp});setEdit('');setOtpId('');setSuccess('Profile details updated successfully.');await onRefresh();}}catch(e){setEditError(e.message||'Unable to update profile.');}finally{setEditBusy(false);}}}>{editBusy?'Please wait…':otpId?'Verify OTP':'Send OTP'}</button></section></div>}
-  {modal&&<div className="ip-modal-backdrop" onClick={()=>setModal(false)}><section className="ip-review-modal" onClick={e=>e.stopPropagation()}><button className="ip-modal-close" onClick={()=>setModal(false)}>Close</button><span className="ip-kicker">INVESTMENT REVIEW</span><h2>Review your {plan?.product} request</h2><div className="ip-review-grid"><span>Product<b>{plan?.product==='FD'?'Fixed Deposit':'Recurring Deposit'}</b></span><span>Tenure<b>{plan?.tenure} months</b></span><span>{plan?.product==='FD'?'Principal':'Monthly instalment'}<b>{money(plan?.amount)}</b></span><span>Rate<b>{plan?.rate}% p.a.</b></span><span>Start date<b>{plan?.startDate}</b></span><span>Maturity date<b>{plan?.maturityDate}</b></span><span>Payout dates<b>{(plan?.payoutDates||[]).join(', ')}</b></span><span>Estimated interest<b>{money(plan?.estimatedInterest)}</b></span><span>Estimated payout / cycle<b>{money(plan?.estimatedPayout)}</b></span></div><div className="ip-terms-copy"><b>Terms &amp; conditions acknowledgement</b><p>Returns shown are estimates using simple interest and are subject to final product approval and the executed investment agreement. Payout dates and amounts may differ from this estimate. No investment is created by this review screen. Payment must be verified by Trusted Circle before any amount is credited to the Investment Ledger. Razorpay payments must never be treated as confirmed solely from a browser success message.</p><label><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)}/> I have reviewed the investment details and acknowledge these terms.</label></div><button className="ip-primary" disabled={!terms||paymentBusy} onClick={beginInvestmentPayment}>{paymentBusy?'Creating secure payment request…':'Continue to payment'}</button>{paymentError&&<p className="ip-error" role="alert">{paymentError}</p>}{supportOpen&&paymentRequest&&<div className="ip-payment-hold"><b>Payment request created · {paymentRequest.status}</b><p>Request reference: <strong>{paymentRequest.requestId}</strong><br/>Amount: <strong>{money(paymentRequest.amount)}</strong>. Complete payment using the Razorpay button below. Your Investment Ledger will update only after the signed Razorpay payment.captured webhook is validated by Trusted Circle Core. Do not make a second payment if the checkout reports success; allow webhook verification to finish.</p><div ref={paymentMountRef} className="ip-razorpay-payment-mount" /><button className="ip-outline" onClick={async()=>{await onRefresh();setSuccess('Investment status refreshed. Check your Holdings for a confirmed entry.')}}>Refresh investment status</button><button className="ip-outline" onClick={()=>{setSupportOpen(false);setModal(false)}}>Close review</button></div>}</section></div>}
+  {modal&&<div className="ip-modal-backdrop" onClick={()=>{if(!supportOpen)setModal(false)}}><section className={'ip-review-modal '+(supportOpen?'ip-payment-modal':'')} onClick={e=>e.stopPropagation()}>
+   <button className="ip-modal-close" onClick={()=>{setModal(false);setSupportOpen(false)}}>Close</button>
+   {!supportOpen?<><span className="ip-kicker">INVESTMENT REVIEW</span><h2>Review your {plan?.product} request</h2><div className="ip-review-grid"><span>Product<b>{plan?.product==='FD'?'Fixed Deposit':'Recurring Deposit'}</b></span><span>Tenure<b>{plan?.tenure} months</b></span><span>{plan?.product==='FD'?'Principal':'Monthly instalment'}<b>{money(plan?.amount)}</b></span><span>Rate<b>{plan?.rate}% p.a.</b></span><span>Start date<b>{plan?.startDate}</b></span><span>Maturity date<b>{plan?.maturityDate}</b></span><span>Payout dates<b>{(plan?.payoutDates||[]).join(', ')}</b></span><span>Estimated interest<b>{money(plan?.estimatedInterest)}</b></span><span>Estimated payout / cycle<b>{money(plan?.estimatedPayout)}</b></span></div><div className="ip-terms-copy"><b>Terms &amp; conditions acknowledgement</b><p>Returns are estimates and subject to final product approval and the executed investment agreement. Payment is credited only after Trusted Circle verifies the Razorpay webhook.</p><label><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)}/> I have reviewed and acknowledge these terms.</label></div><button className="ip-primary" disabled={!terms||paymentBusy} onClick={beginInvestmentPayment}>{paymentBusy?'Preparing secure checkout…':'Continue to payment'}</button>{paymentError&&<p className="ip-error" role="alert">{paymentError}</p>}</>:<><div className="ip-checkout-head"><span className="ip-kicker">TRUSTED CIRCLE · SECURE PAYMENT</span><h2>Complete your investment</h2><strong>{money(paymentRequest?.amount)}</strong></div>{paymentConfirmed?<div className="ip-payment-success"><div className="ip-payment-success-mark">✓</div><h2>Payment Successful</h2><p>Your investment has been confirmed and added to your ledger.</p><button className="ip-primary" onClick={()=>{setSupportOpen(false);setModal(false);setPaymentRequest(null);changePage('statements')}}>View Ledger</button></div>:<><div ref={paymentMountRef} className="ip-razorpay-payment-mount" onClickCapture={watchInvestmentPayment}/><div className={'ip-payment-live-status '+(paymentChecking?'checking':'')} aria-live="polite">{paymentChecking?<><span className="ip-payment-spinner"/>Verifying payment securely…</>:paymentStatus==='REVIEW_REQUIRED'?'Payment needs review. Please contact Trusted Circle support.':paymentStatus==='FAILED'||paymentStatus==='CANCELLED'?'Payment was not confirmed. You can close this window.':'Complete payment using the button above.'}</div><button className="ip-payment-check-again" onClick={checkInvestmentPayment} disabled={paymentChecking}>Check payment status</button></>}</>}
+  </section></div>}
   {success&&<div className="ip-success-toast" role="status"><span className="ip-success-check">✓</span><b>{success}</b></div>}
   {busy&&<div className="ip-loading-overlay"><div className="ip-loading-card"><div className="ip-logo-spinner"><img src={LOGO} alt=""/></div><b>Trusted Circle</b><span>Securely checking your account…</span></div></div>}
  </main>
