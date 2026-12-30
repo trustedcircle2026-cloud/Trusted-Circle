@@ -14,6 +14,7 @@ export default defineConfig({
         core: 'Core.html',
         shoppingCore: 'Core/Shoppingcore.html',
         insuranceCore: 'Core/Insurancecore.html',
+        investmentCore: 'Core/Investmentcore.html',
         moneyWalletCore: 'Core/Moneywalletcore.html',
         cashbackCore: 'Core/Cashbackcore.html',
         booksCore: 'Core/Bookscore.html',
