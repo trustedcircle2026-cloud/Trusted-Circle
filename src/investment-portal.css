@@ -329,3 +329,14 @@ td{border-bottom-color:#edf1f5}
 .ip-dashboard.ip-multipage .ip-profile-grid>span{display:block;padding:14px;border:1px solid #e0e8f1;border-radius:11px;background:#fbfcfe;color:#75849a;font-size:10px}
 .ip-dashboard.ip-multipage .ip-profile-grid>span>b{display:block;margin-top:7px;color:#203d60;font-size:12px;font-weight:750;overflow-wrap:anywhere}
 @media(max-width:720px){.ip-dashboard.ip-multipage .ip-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ip-dashboard.ip-multipage .ip-inline-edit{display:block;margin-top:8px;padding:0;border:0;background:transparent;color:#2454b9;font-size:10px;font-weight:750;cursor:pointer;text-align:left}
+.ip-dashboard.ip-multipage .ip-kyc-documents{margin-top:24px;padding-top:18px;border-top:1px solid #e5ebf3}
+.ip-dashboard.ip-multipage .ip-kyc-documents h3{margin:0 0 14px;color:#173e70;font-size:15px}
+.ip-dashboard.ip-multipage .ip-kyc-documents article{display:inline-flex;vertical-align:top;flex-direction:column;gap:9px;width:min(31%,260px);min-height:150px;margin:0 1.5% 12px 0;padding:14px;border:1px solid #e0e8f1;border-radius:13px;background:#fbfcfe;color:#64748b;font-size:11px}
+.ip-dashboard.ip-multipage .ip-kyc-documents article>b{color:#203d60;font-size:12px}
+.ip-dashboard.ip-multipage .ip-kyc-documents img{display:block;width:100%;height:160px;object-fit:contain;border-radius:8px;background:#eef3fa}
+.ip-dashboard.ip-multipage .ip-kyc-documents a{color:#2454b9;font-weight:700;font-size:11px}
+.ip-dashboard.ip-multipage .ip-profile-edit-modal>label{display:block;margin:16px 0;color:#43566e;font-size:12px;font-weight:700}
+.ip-dashboard.ip-multipage .ip-profile-edit-modal input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #d6e0eb;border-radius:10px;background:#fff;color:#183b63;font:inherit}
+@media(max-width:720px){.ip-dashboard.ip-multipage .ip-kyc-documents article{width:100%;margin-right:0}}
