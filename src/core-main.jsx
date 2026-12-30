@@ -174,11 +174,16 @@ function BusinessPage({businesses,integrations,query,setQuery,loading,error,onSe
  const current=selected&&businesses.find(b=>b.BusinessID===selected.BusinessID);
  useEffect(()=>{
   let cancelled=false;
-  if(!current||current.BusinessID!=='SHOPPING'){setShopping(null);setShoppingError('');setShoppingLoading(false)}
-  if(!current||current.BusinessID!=='INVESTMENT'){setInvestment(null);setInvestmentInvestors([]);setInvestmentError('');setInvestmentLoading(false);return}
-  if(current.BusinessID==='INVESTMENT'){setInvestmentLoading(true);setInvestmentError('');Promise.all([coreApi.investmentSummary(token),coreApi.investmentInvestors(token)]).then(([summary,result])=>{if(!cancelled){setInvestment(summary);setInvestmentInvestors(result.investors||[])}}).catch(e=>{if(!cancelled)setInvestmentError(e.message||'Investor service is unavailable. Confirm Core Apps Script deployment and permissions.')}).finally(()=>{if(!cancelled)setInvestmentLoading(false)});return()=>{cancelled=true}}
-  setShoppingLoading(true);setShoppingError('');
-  coreApi.shoppingSnapshot(token).then(data=>{if(!cancelled)setShopping(data)}).catch(e=>{if(!cancelled){setShopping(null);setShoppingError(e.message||'Shopping connector could not be reached.')}}).finally(()=>{if(!cancelled)setShoppingLoading(false)});
+  setShopping(null);setShoppingError('');setShoppingLoading(false);
+  setInvestment(null);setInvestmentInvestors([]);setInvestmentError('');setInvestmentLoading(false);
+  if(!current)return ()=>{cancelled=true};
+  if(current.BusinessID==='SHOPPING'){
+   setShoppingLoading(true);
+   coreApi.shoppingSnapshot(token).then(data=>{if(!cancelled)setShopping(data)}).catch(e=>{if(!cancelled)setShoppingError(e.message||'Shopping connector could not be reached.')}).finally(()=>{if(!cancelled)setShoppingLoading(false)});
+  }else if(current.BusinessID==='INVESTMENT'){
+   setInvestmentLoading(true);
+   Promise.all([coreApi.investmentSummary(token),coreApi.investmentInvestors(token)]).then(([summary,result])=>{if(!cancelled){setInvestment(summary);setInvestmentInvestors(result.investors||[])}}).catch(e=>{if(!cancelled)setInvestmentError(e.message||'Investor service is unavailable. Confirm Core Apps Script deployment and permissions.')}).finally(()=>{if(!cancelled)setInvestmentLoading(false)});
+  }
   return()=>{cancelled=true}
  },[current?.BusinessID,token]);
  return <>
