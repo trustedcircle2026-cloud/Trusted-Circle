@@ -19,7 +19,7 @@ function InvestmentPlanner({onContinue}){
  const [product,setProduct]=useState('FD'),[tenure,setTenure]=useState(3),[amount,setAmount]=useState('1000'),[payout,setPayout]=useState('Quarterly'),[quoting,setQuoting]=useState(false),[quoteError,setQuoteError]=useState('');
  const startDate=isoDate(new Date());
  const rates={3:9,6:10,9:11,12:12},numericAmount=Number(amount);
- const validAmount=amount.trim()!==''&&Number.isInteger(numericAmount)&&numericAmount>=1000&&numericAmount<=10000&&numericAmount%1000===0;
+ const validAmount=amount.trim()!==''&&Number.isInteger(numericAmount)&&numericAmount>=1000&&numericAmount<=5000&&numericAmount%1000===0;
  const rate=rates[tenure],payoutMonths={Monthly:1,Quarterly:3,Yearly:12}[payout],schedule=payoutSchedule(startDate,tenure,payout);
  const cycles=schedule.length;
  const totalInterest=validAmount?(product==='FD'?numericAmount*rate*tenure/1200:numericAmount*rate/1200*(tenure*(tenure+1)/2)):0;
