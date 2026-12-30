@@ -201,3 +201,13 @@ td{border-bottom-color:#edf1f5}
 .ip-dashboard .ip-foot{padding:0 2px;margin-top:16px}
 @media(max-width:1050px){.ip-dashboard .ip-bank-header{padding:0 18px}.ip-dashboard .ip-heading,.ip-dashboard .ip-page-stage{margin-left:18px;margin-right:18px}.ip-dashboard .ip-status,.ip-dashboard .ip-home-summary,.ip-dashboard .ip-panel,.ip-dashboard .ip-stats,.ip-dashboard .ip-foot{max-width:none}}
 @media(max-width:650px){.ip-dashboard .ip-bank-top{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 0}.ip-dashboard .ip-bank-search{order:3;flex-basis:100%;max-width:none}.ip-dashboard .ip-bank-nav{height:46px;justify-content:flex-start}.ip-dashboard .ip-heading{padding:20px 0}.ip-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ip-summary-grid article strong{font-size:18px}.ip-home-summary{padding:14px}.ip-summary-heading{align-items:flex-start;gap:10px}.ip-eye-toggle{white-space:nowrap}}
+
+
+/* Investor portal: consistent soft-radius surfaces and depth */
+.ip-dashboard .ip-panel,.ip-dashboard .ip-status,.ip-dashboard .ip-stat,.ip-dashboard .ip-stats article,.ip-dashboard .ip-home-summary,.ip-dashboard .ip-summary-grid article,.ip-dashboard .ip-modal,.ip-dashboard .ip-dialog,.ip-dashboard .ip-card{border-radius:14px!important;box-shadow:0 7px 22px rgba(18,49,83,.065),0 1px 3px rgba(18,49,83,.04)}
+.ip-dashboard button,.ip-dashboard input,.ip-dashboard select,.ip-dashboard textarea{border-radius:9px}
+.ip-dashboard .ip-bank-search{border-radius:10px}
+.ip-dashboard .ip-summary-grid article{min-width:0;overflow:hidden}
+.ip-dashboard .ip-home-summary{overflow:hidden}
+.ip-dashboard .ip-panel{overflow:hidden}
+.ip-dashboard .ip-primary{box-shadow:0 5px 13px rgba(24,65,150,.16)}
