@@ -16,10 +16,10 @@ function payoutSchedule(startDate,tenure,frequency){
 }
 function InvestmentPlanner({onContinue}){
  const [showAllPayouts,setShowAllPayouts]=useState(false);
- const [product,setProduct]=useState('FD'),[tenure,setTenure]=useState(3),[amount,setAmount]=useState('1000'),[payout,setPayout]=useState('Quarterly'),[quoting,setQuoting]=useState(false),[quoteError,setQuoteError]=useState('');
+ const [product,setProduct]=useState('FD'),[tenure,setTenure]=useState(3),[amount,setAmount]=useState('5'),[payout,setPayout]=useState('Quarterly'),[quoting,setQuoting]=useState(false),[quoteError,setQuoteError]=useState('');
  const startDate=isoDate(new Date());
  const rates={3:9,6:10,9:11,12:12},numericAmount=Number(amount);
- const validAmount=amount.trim()!==''&&Number.isInteger(numericAmount)&&numericAmount>=1000&&numericAmount<=5000&&numericAmount%1000===0;
+ const validAmount=product==='FD'&&amount.trim()!==''&&Number.isInteger(numericAmount)&&numericAmount===5;
  const rate=rates[tenure],payoutMonths={Monthly:1,Quarterly:3,Yearly:12}[payout],schedule=payoutSchedule(startDate,tenure,payout);
  const cycles=schedule.length;
  const totalInterest=validAmount?(product==='FD'?numericAmount*rate*tenure/1200:numericAmount*rate/1200*(tenure*(tenure+1)/2)):0;
@@ -31,9 +31,9 @@ function InvestmentPlanner({onContinue}){
  return <section className="ip-panel ip-planner">
   <div className="ip-section-head"><div><span className="ip-kicker">PLAN BEFORE YOU INVEST</span><h2>Investment calculator</h2><p>Review indicative interest, maturity and scheduled payout dates.</p></div><span className="ip-secure-tag">SIMPLE INTEREST</span></div>
   <div className="ip-planner-grid"><div className="ip-plan-controls">
-   <label>Investment product<select value={product} onChange={e=>setProduct(e.target.value)}><option value="FD">Fixed Deposit (FD)</option><option value="RD">Recurring Deposit (RD)</option></select></label>
+   <label>Investment product<input value="Fixed Deposit (FD)" readOnly aria-readonly="true"/></label>
    <label>Tenure<select value={tenure} onChange={e=>setTenure(Number(e.target.value))}>{[3,6,9,12].map(n=><option key={n} value={n}>{n} months · {rates[n]}% p.a.</option>)}</select></label>
-   <label>{product==='FD'?'Deposit amount':'Monthly instalment'}<input type="number" inputMode="numeric" min="1000" max="5000" step="1000" placeholder="Enter amount (₹1,000–₹5,000)" value={amount} aria-invalid={!validAmount} aria-describedby="ip-amount-validation" onChange={e=>setAmount(e.target.value)}/><span id="ip-amount-validation" className={!validAmount?'ip-amount-error':'ip-amount-hint'}>{validAmount?'Enter an amount in multiples of ₹1,000.':'Invalid amount. Enter ₹1,000 to ₹5,000 in multiples of ₹1,000.'}</span></label>
+   <label>Deposit amount<input type="number" value={amount} readOnly aria-readonly="true"/><span id="ip-amount-validation" className="ip-amount-hint">Fixed deposit amount</span></label>
    <label>Interest payout frequency<select value={payout} onChange={e=>setPayout(e.target.value)}>{['Monthly','Quarterly','Yearly'].map(x=><option key={x}>{x}</option>)}</select></label>
    <p className="ip-assumption">Payout dates are scheduled for the 25th of the applicable month. The maturity date is the 25th of the maturity month. These are indicative dates pending approved contract terms.</p>
    <div className="ip-payout-schedule ip-payout-left"><div className="ip-payout-title"><b>Scheduled payout details</b><span>{cycles} payments</span></div><div className="ip-payout-table-wrap"><table className="ip-payout-table"><thead><tr><th>S.No.</th><th>Date</th><th>Amount</th></tr></thead><tbody>{schedule.slice(0,showAllPayouts?cycles:3).map((d,i)=>{const previous=i===0?0:(i===schedule.length-1?(schedule.length-1)*payoutMonths:(i*payoutMonths));const months=i===schedule.length-1?Math.max(1,tenure-previous):payoutMonths;const rowAmount=product==='FD'?numericAmount*rate*months/1200:totalInterest/cycles;return <tr key={d}><td>S.No. {i+1}</td><td>{new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td><td>{validAmount?payoutMoney(rowAmount):'—'}</td></tr>})}</tbody></table></div><div className="ip-payout-total"><span>Total estimated interest</span><b>{validAmount?payoutMoney(totalInterest):'—'}</b></div>{cycles>3&&<button type="button" className="ip-payout-expand" onClick={()=>setShowAllPayouts(v=>!v)}>{showAllPayouts?'Show less':'View all '+cycles+' payments'}</button>}</div>
