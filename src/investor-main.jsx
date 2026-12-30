@@ -44,7 +44,7 @@ function InvestmentPlanner({onContinue}){
 
 function InvestorWorkspace({data,token,busy,onLogout,onRefresh}){
  const [page,setPage]=useState('home'),[profileMenu,setProfileMenu]=useState(false),[modal,setModal]=useState(false),[terms,setTerms]=useState(false),[plan,setPlan]=useState(null),[supportOpen,setSupportOpen]=useState(false),[showBalances,setShowBalances]=useState(false),[incomeCycle,setIncomeCycle]=useState('Monthly'),[edit,setEdit]=useState(''),[editVal,setEditVal]=useState(''),[bankVal,setBankVal]=useState({name:'',account:'',ifsc:'',upiId:''}),[otpId,setOtpId]=useState(''),[otp,setOtp]=useState(''),[emailStep,setEmailStep]=useState(''),[newEmail,setNewEmail]=useState(''),[editError,setEditError]=useState(''),[editBusy,setEditBusy]=useState(false);
- const nav=[['home','Home'],['fd-rd','FD/RD'],['holdings','Holdings'],['statements','Statements'],['profile','Profile'],['support','Services & Support']];
+ const nav=[['home','Home'],['fd-rd','FD/RD'],['holdings','Holdings'],['statements','Statements']];
  const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
  function reviewPlan(p){setPlan(p);setTerms(false);setModal(true)}
  const confirmed=(data.ledger||[]).filter(x=>String(x.status).toUpperCase()==='CONFIRMED');
