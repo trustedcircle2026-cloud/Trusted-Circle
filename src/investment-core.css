@@ -2,3 +2,66 @@
 @media(max-width:700px){.tc-invest-shell{padding:14px}.tc-invest-top{flex-wrap:wrap}.tc-invest-top>span{flex:1}.tc-invest-back{margin-left:0}.tc-invest-hero{padding:23px 20px}.tc-invest-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-invest-panel{padding:13px}.tc-invest-panel-head{align-items:start;flex-direction:column}.tc-invest-panel-head input{max-width:none;width:100%}}
 
 .tc-invest-doc-links{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.tc-invest-doc-links a{font-size:9px;font-weight:700;color:#285e40;text-decoration:none;border:1px solid #dfe8df;border-radius:7px;padding:8px}.tc-invest-doc-links a:hover{background:#edf5ef}
+
+
+/* HDFC-inspired Trusted Circle Invest administration */
+.tc-bank-admin{max-width:none;padding:0 0 50px;background:#f4f6fa;min-height:100vh;color:#182b43}
+.tc-admin-bank-head{min-height:76px;background:linear-gradient(105deg,#071b3e,#12396b);display:flex;align-items:center;gap:28px;padding:12px max(24px,calc((100vw - 1320px)/2));color:#fff}
+.tc-admin-brand{display:flex;align-items:center;gap:10px;min-width:250px;color:#fff;text-decoration:none;font-size:14px;font-weight:850;letter-spacing:.02em}
+.tc-admin-brand img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:7px;padding:2px}
+.tc-admin-brand small{display:block;font-size:8px;letter-spacing:.15em;color:#c6d5e7;margin-top:4px}
+.tc-admin-search{height:42px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:6px;padding:0 13px;flex:1;max-width:470px;color:#4b5d72}
+.tc-admin-search span{font-size:22px}.tc-admin-search input{border:0;outline:0;width:100%;font:inherit;font-size:11px;color:#1b2e47}
+.tc-admin-head-actions{display:flex;align-items:center;gap:13px;margin-left:auto}
+.tc-admin-head-actions>span{font-size:8px;letter-spacing:.12em;color:#d4e1f0;font-weight:800}
+.tc-admin-head-actions button,.tc-admin-head-actions a{border:1px solid #8298b4;background:transparent;color:#fff;border-radius:18px;padding:9px 13px;font-size:9px;font-weight:750;text-decoration:none;cursor:pointer}
+.tc-admin-nav{height:53px;background:#0d2b55;display:flex;justify-content:center;gap:clamp(22px,4vw,58px);padding:0 20px;border-bottom:1px solid #ffffff25}
+.tc-admin-nav button{position:relative;border:0;background:transparent;color:#dce7f5;font-size:11px;font-weight:650;padding:0 5px;cursor:pointer}
+.tc-admin-nav button.active:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#fff}
+.tc-admin-hero{padding:28px max(28px,calc((100vw - 1230px)/2)) 25px;background:radial-gradient(circle at 90% 0,#1b528a,transparent 35%),linear-gradient(110deg,#0b234a,#123b70);color:#fff}
+.tc-admin-hero>span{font-size:8px;letter-spacing:.15em;color:#c4d8ee;font-weight:800}
+.tc-admin-hero h1{font-size:29px;letter-spacing:-.04em;margin:9px 0 5px}
+.tc-admin-hero p{font-size:11px;color:#d4e0ee;margin:0}
+.tc-admin-hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.tc-admin-hero-tags b{font-size:7px;letter-spacing:.08em;padding:7px 9px;border:1px solid #ffffff38;border-radius:3px;color:#e0eaf5}
+.tc-bank-admin>.tc-invest-alert,.tc-bank-admin>.tc-invest-notice,.tc-bank-admin>.tc-invest-metrics,.tc-bank-admin>.tc-invest-panel{max-width:1230px;margin-left:auto;margin-right:auto}
+.tc-bank-admin>.tc-invest-alert,.tc-bank-admin>.tc-invest-notice{margin-top:14px}
+.tc-admin-metrics{margin-top:20px!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tc-admin-metrics article{border-radius:5px;border:1px solid #dfe6ef;border-top:3px solid #244fbd;box-shadow:0 3px 12px #102b4a0a;padding:18px;background:#fff}
+.tc-admin-metrics article strong{color:#123b78;font-size:24px}
+.tc-bank-admin .tc-invest-panel{border:1px solid #e0e6ee;border-radius:7px;box-shadow:0 3px 12px #102b4a0a;padding:21px;margin-top:16px;background:#fff}
+.tc-bank-admin .tc-invest-panel-head{align-items:center}
+.tc-bank-admin .tc-invest-panel-head small,.tc-bank-admin .tc-invest-panel>small{color:#bd1735}
+.tc-bank-admin .tc-invest-panel-head h2,.tc-bank-admin .tc-invest-panel h2{color:#14365f;font-size:17px}
+.tc-bank-admin .tc-invest-panel-head input,.tc-bank-admin .tc-invest-panel-head select{border:1px solid #ccd7e4;border-radius:4px;padding:11px;background:#fff;color:#203a59;font:inherit;font-size:10px}
+.tc-bank-admin .tc-invest-table-wrap table{min-width:800px}
+.tc-bank-admin th{background:#f4f7fb;color:#60748b;font-size:8px}
+.tc-bank-admin td{font-size:10px;border-bottom:1px solid #edf1f6}
+.tc-bank-admin .tc-invest-action{border:1px solid #cbd7e5;border-radius:4px;color:#173f78;padding:8px 12px}
+.tc-bank-admin .tc-invest-action:hover{background:#edf3fb}
+.tc-admin-overview{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.tc-admin-overview>div+div{border-left:1px solid #e6ebf2;padding-left:22px}
+.tc-admin-overview small{font-size:8px;letter-spacing:.12em;color:#bd1735;font-weight:800}
+.tc-admin-overview p{font-size:10px;line-height:1.7;color:#697b90}
+.tc-admin-overview button{border:0;background:#2149c5;color:#fff;border-radius:4px;padding:11px 15px;font-size:9px;font-weight:750;cursor:pointer}
+.tc-admin-count{background:#edf3fb;color:#244f87;border-radius:3px;padding:8px 10px;font-size:9px;font-weight:800}
+.tc-admin-warning{margin-top:18px;padding:15px 17px;background:#fff8e5;border:1px solid #f1dfaa;border-left:4px solid #d59b24;border-radius:4px;color:#604b1d}
+.tc-admin-warning p{font-size:10px;line-height:1.7;margin-bottom:0}
+.tc-admin-ledger-stats{display:flex;justify-content:space-between;border-top:1px solid #e8edf3;margin-top:18px;padding-top:15px;font-size:10px;color:#61758d}
+.tc-admin-ledger-stats b{color:#173f78;font-size:15px}
+.tc-admin-control-list{display:grid;gap:0;margin-top:16px}
+.tc-admin-control-list article{display:flex;justify-content:space-between;gap:15px;padding:14px 2px;border-bottom:1px solid #e9eef4;font-size:10px}
+.tc-admin-control-list article span{color:#55718f;text-align:right}
+.tc-admin-control-list article .locked{color:#b32438;font-weight:750}
+.tc-admin-review-modal{max-height:90vh;overflow:auto;border-radius:7px}
+.tc-admin-review-modal>small{color:#bd1735}
+.tc-admin-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.tc-admin-detail-grid span{background:#f3f6fa;padding:10px;border-radius:4px;font-size:8px;color:#6c7f94}
+.tc-admin-detail-grid b{display:block;color:#18395f;font-size:10px;margin-top:5px;overflow-wrap:anywhere}
+.tc-admin-note-label{display:block;margin-top:16px;font-size:9px;font-weight:800;color:#294462}
+.tc-admin-note-label textarea{display:block;width:100%;min-height:70px;margin-top:7px;border:1px solid #ccd7e4;border-radius:4px;padding:10px;font:inherit;font-size:10px;resize:vertical}
+.tc-admin-account-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #e6ebf2;margin-top:18px;padding-top:15px;font-size:10px}
+.tc-admin-account-actions button{border:1px solid #cbd7e5;border-radius:4px;background:#fff;color:#a51e35;padding:9px 11px;font-size:9px;font-weight:750;cursor:pointer}
+.tc-bank-admin footer{max-width:1230px;margin:24px auto 0;border-top:1px solid #dce4ed;padding-top:14px;color:#718197;font-size:9px}
+@media(max-width:900px){.tc-admin-bank-head{flex-wrap:wrap;gap:12px;padding:12px 16px}.tc-admin-brand{min-width:190px}.tc-admin-search{order:3;max-width:none;flex-basis:100%}.tc-admin-nav{justify-content:flex-start;overflow:auto;gap:25px}.tc-admin-nav button{white-space:nowrap}.tc-admin-hero{padding:24px 18px}.tc-bank-admin>.tc-invest-metrics,.tc-bank-admin>.tc-invest-panel{margin-left:14px;margin-right:14px}.tc-admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-bank-admin footer{margin-left:14px;margin-right:14px}}
+@media(max-width:600px){.tc-admin-head-actions>span{display:none}.tc-admin-overview{grid-template-columns:1fr}.tc-admin-overview>div+div{border-left:0;border-top:1px solid #e6ebf2;padding:15px 0 0}.tc-admin-control-list article{flex-direction:column}.tc-admin-control-list article span{text-align:left}.tc-admin-detail-grid{grid-template-columns:1fr 1fr}.tc-admin-account-actions{align-items:flex-start;flex-direction:column}.tc-admin-metrics article strong{font-size:19px}}
