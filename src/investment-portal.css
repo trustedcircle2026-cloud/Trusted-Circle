@@ -359,3 +359,8 @@ td{border-bottom-color:#edf1f5}
 /* Dashboard pages: suppress the registration disclaimer/footer strip entirely. */
 .ip-dashboard .ip-foot,
 .ip-dashboard.ip-multipage .ip-foot{display:none!important;height:0!important;margin:0!important;padding:0!important;visibility:hidden!important}
+
+
+/* Branded empty footer band across all authenticated investor pages */
+.ip-dashboard.ip-multipage .ip-dashboard-footer{display:block;width:100%;height:112px;margin:30px 0 0;padding:0;border:0;border-radius:18px 18px 0 0;background:linear-gradient(112deg,#0d2e58 0%,#174a7d 52%,#236b9d 100%);box-shadow:0 -8px 26px rgba(13,47,83,.18),0 12px 28px rgba(13,47,83,.14)}
+@media(max-width:720px){.ip-dashboard.ip-multipage .ip-dashboard-footer{height:76px;margin-top:20px;border-radius:14px 14px 0 0}}
