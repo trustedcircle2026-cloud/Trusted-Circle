@@ -24,5 +24,6 @@ export const coreApi={
  markNotificationRead:(token,notificationId)=>coreRequest('coreMarkNotificationRead',{token,notificationId}),
  recordAudit:(token,actionName,entityType='CORE',entityId='',note='')=>coreRequest('coreRecordAudit',{token,actionName,entityType,entityId,note}),
  investmentSummary:token=>coreRequest('investmentAdminSummary',{token}),
- investmentInvestors:token=>coreRequest('investmentAdminInvestors',{token})
+ investmentInvestors:token=>coreRequest('investmentAdminInvestors',{token}),
+ investmentReviewKyc:(token,investorId,decision,note='')=>coreRequest('investmentAdminReviewKyc',{token,investorId,decision,note})
 }
