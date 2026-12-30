@@ -238,6 +238,7 @@ function investmentRazorpayWebhook_(input){
    else if(String(p.currency||'').toUpperCase()!=='INR'||String(request.Currency)!=='INR')reason='Currency mismatch.';
    else if(investEmail_(p.email)!==investEmail_(request.InvestorEmail))reason='Payer email does not match investor email.';
    else if(coreReadRows_('InvestmentPayments').some(function(x){return String(x.PaymentID)===paymentId&&paymentId!=='';}))reason='Payment ID already used.';
+    else if(coreReadRows_('InvestmentAccounts').some(function(x){return String(x.PaymentID)===paymentId&&paymentId!=='';}))reason='Payment is already linked to an investment account.';
   }
   if(!reason&&request){
    var now=investNow_();
