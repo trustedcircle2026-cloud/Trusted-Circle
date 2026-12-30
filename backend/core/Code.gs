@@ -21,6 +21,7 @@ function doPost(e) {
       case 'investorLogout': result=investorLogout_(input); break;
       case 'investmentAdminSummary': result=investmentAdminSummary_(input); break;
       case 'investmentAdminInvestors': result=investmentAdminInvestors_(input); break;
+      case 'investmentAdminReviewKyc': result=investmentAdminReviewKyc_(input); break;
 
       case 'coreLogin': result=coreLogin_(input); break;
       case 'coreVerifyOtp': result=coreVerifyOtp_(input); break;
