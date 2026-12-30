@@ -14,6 +14,14 @@ CORE_HEADERS[CORE_CONFIG.SHEETS.FINANCIAL_SNAPSHOTS] = ['SnapshotID','BusinessID
 CORE_HEADERS[CORE_CONFIG.SHEETS.NOTIFICATIONS] = ['NotificationID','Priority','Title','Message','BusinessID','RelatedRecordID','ReadAt','CreatedAt'];
 CORE_HEADERS[CORE_CONFIG.SHEETS.SETTINGS] = ['SettingKey','SettingValue','Description','UpdatedAt'];
 
+
+// Trusted Circle Invest: investor records and private portal security.
+CORE_HEADERS.Investors = ['InvestorID','FullName','Mobile','Email','PANLast4','AadhaarLast4','BankName','BankAccountLast4','IFSC','UPIId','PhotoFileId','PANFileId','AadhaarFileId','AddressProofFileId','KYCStatus','AgreementVersion','AgreementAcceptedAt','AgreementName','Status','CreatedAt','UpdatedAt'];
+CORE_HEADERS.InvestorOtpChallenges = ['ChallengeID','Email','Purpose','OTPHash','ExpiresAt','Attempts','Status','CreatedAt','UsedAt'];
+CORE_HEADERS.InvestorSessions = ['SessionID','InvestorID','TokenHash','ExpiresAt','CreatedAt','LastSeenAt','Status'];
+CORE_HEADERS.InvestmentLedger = ['LedgerID','InvestorID','EntryType','Amount','Currency','Status','Reference','Description','EffectiveAt','CreatedAt','CreatedBy'];
+CORE_HEADERS.InvestmentRequests = ['RequestID','InvestorID','RequestType','Amount','Status','Notes','CreatedAt','UpdatedAt'];
+
 function setupCore() {
   var ss = coreSpreadsheet_();
   Object.keys(CORE_HEADERS).forEach(function(name) {
