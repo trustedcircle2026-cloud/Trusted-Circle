@@ -6,6 +6,8 @@ var INVEST_CONFIG={OTP_TTL:300,SESSION_TTL:43200,AGREEMENT_VERSION:'TCI-2026-01'
 function investNow_(){return new Date().toISOString();}
 function investEmail_(v){return String(v||'').trim().toLowerCase();}
 function investId_(prefix){return prefix+'_'+Utilities.getUuid();}
+function investSafeText_(value){var text=String(value===undefined||value===null?'':value).trim();return /^[=+@\\-\\t\\r]/.test(text)?"'"+text:text;}
+function investOtp_(){var digits='';while(digits.length<6)digits+=Utilities.getUuid().replace(/[^0-9]/g,'');return digits.slice(0,6);}
 function investSheetReady_(){['Investors','InvestorOtpChallenges','InvestorSessions','InvestmentLedger','InvestmentRequests'].forEach(function(n){if(!coreSpreadsheet_().getSheetByName(n))throw new Error('Investment database is not initialized. Run setupCore() first.');});}
 function investorRequestOtp_(input){
  investSheetReady_();var email=investEmail_(input.email),purpose=String(input.purpose||'REGISTER').toUpperCase();
@@ -16,7 +18,7 @@ function investorRequestOtp_(input){
  if(purpose==='REGISTER'&&existing)throw new Error('An investor account already exists for this email. Please sign in.');
  var cache=CacheService.getScriptCache(),key='invest_otp_cd_'+coreHash_(purpose+':'+email);
  if(cache.get(key))throw new Error('A verification code was recently sent. Please wait before requesting another.');
- var otp=String(Math.floor(100000+Math.random()*900000)),id=investId_('TCI_OTP'),now=investNow_(),expires=new Date(Date.now()+INVEST_CONFIG.OTP_TTL*1000).toISOString();
+ var otp=investOtp_(),id=investId_('TCI_OTP'),now=investNow_(),expires=new Date(Date.now()+INVEST_CONFIG.OTP_TTL*1000).toISOString();
  coreAppendObject_('InvestorOtpChallenges',{ChallengeID:id,Email:email,Purpose:purpose,OTPHash:coreHash_(id+':'+otp),ExpiresAt:expires,Attempts:0,Status:'PENDING',CreatedAt:now,UsedAt:''});
  MailApp.sendEmail({to:email,subject:'Trusted Circle Invest · Email verification',name:'Trusted Circle Invest',body:'Your Trusted Circle Invest verification code is '+otp+'. It expires in five minutes. If you did not request this code, ignore this email.'});
  cache.put(key,'1',60);return{challengeId:id,email:email,purpose:purpose,expiresInSeconds:INVEST_CONFIG.OTP_TTL};
@@ -55,7 +57,7 @@ function investorRegister_(input){
  if(coreReadRows_('Investors').some(function(x){return investEmail_(x.Email)===email;}))throw new Error('An account already exists for this email.');
  var folder=investKycFolder_(),files={photo:investSaveFile_(folder,input.photo,'Investor photo'),pan:investSaveFile_(folder,input.panFile,'PAN document'),aadhaar:investSaveFile_(folder,input.aadhaarFile,'Aadhaar document')};
  var now=investNow_(),id=investId_('TCI_INV');
- var row={InvestorID:id,FullName:name,Mobile:mobile,Email:email,PANLast4:pan.slice(-4),AadhaarLast4:aadhaar.slice(-4),BankName:bank,BankAccountLast4:account.slice(-4),IFSC:ifsc,UPIId:upi,PhotoFileId:files.photo.getId(),PANFileId:files.pan.getId(),AadhaarFileId:files.aadhaar.getId(),AddressProofFileId:'',KYCStatus:'PENDING_REVIEW',AgreementVersion:INVEST_CONFIG.AGREEMENT_VERSION,AgreementAcceptedAt:now,AgreementName:name,Status:'ACTIVE',CreatedAt:now,UpdatedAt:now};
+ var row={InvestorID:id,FullName:investSafeText_(name),Mobile:mobile,Email:email,PANLast4:pan.slice(-4),AadhaarLast4:aadhaar.slice(-4),BankName:investSafeText_(bank),BankAccountLast4:account.slice(-4),IFSC:ifsc,UPIId:investSafeText_(upi),PhotoFileId:files.photo.getId(),PANFileId:files.pan.getId(),AadhaarFileId:files.aadhaar.getId(),AddressProofFileId:'',KYCStatus:'PENDING_REVIEW',AgreementVersion:INVEST_CONFIG.AGREEMENT_VERSION,AgreementAcceptedAt:now,AgreementName:name,Status:'ACTIVE',CreatedAt:now,UpdatedAt:now};
  coreAppendObject_('Investors',row);CacheService.getScriptCache().remove(grant.key);
  coreAppendAudit_(email,'INVESTOR_REGISTERED','INVESTOR',id,'SUCCESS',{kycStatus:'PENDING_REVIEW',agreementVersion:INVEST_CONFIG.AGREEMENT_VERSION});
  return{registered:true,investor:{investorId:id,fullName:name,email:email,kycStatus:'PENDING_REVIEW'},message:'Registration submitted. Your KYC is pending review.'};
@@ -104,7 +106,7 @@ function investmentAdminSummary_(input){
  return{investorCount:investors.length,pendingKyc:pending,verifiedKyc:investors.length-pending,totalInvested:invested,totalIncome:income,totalExits:exits,ledgerEntries:ledger.length};
 }
 function investmentAdminInvestors_(input){
- coreAuthenticate_(input.token);return{investors:coreReadRows_('Investors').map(function(x){return{investorId:x.InvestorID,fullName:x.FullName,email:x.Email,mobile:x.Mobile,kycStatus:x.KYCStatus,status:x.Status,createdAt:x.CreatedAt,panLast4:x.PANLast4,aadhaarLast4:x.AadhaarLast4};}).reverse()};
+ coreAuthenticate_(input.token);return{investors:coreReadRows_('Investors').map(function(x){return{investorId:x.InvestorID,fullName:x.FullName,email:x.Email,mobile:x.Mobile,kycStatus:x.KYCStatus,status:x.Status,createdAt:x.CreatedAt,panLast4:x.PANLast4,aadhaarLast4:x.AadhaarLast4,photoFileId:x.PhotoFileId,panFileId:x.PANFileId,aadhaarFileId:x.AadhaarFileId};}).reverse()};
 }
 
 function investmentAdminReviewKyc_(input){
