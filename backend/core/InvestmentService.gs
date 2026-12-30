@@ -152,7 +152,7 @@ function investmentQuote_(input){
  // payloads and validate numeric calendar parts without browser locale parsing.
  var startText=String(input.startDate||'').trim();
  if(!startText){var now= new Date();startText=Utilities.formatDate(now,Session.getScriptTimeZone(),'yyyy-MM-dd');}
- var match=startText.match(/^(\\d{4})-(\\d{2})-(\\d{2})(?:T.*)?$/);
+ var match=startText.match(/^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/);
  if(!match)throw new Error('Unable to determine today’s investment start date. Please refresh and try again.');
  var year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
  if(year<2000||year>2100||month<1||month>12||day<1||day>31)throw new Error('Unable to determine today’s investment start date. Please refresh and try again.');
