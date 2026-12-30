@@ -18,6 +18,7 @@ function doPost(e) {
       case 'investorLoginOtp': result=investorLoginOtp_(input); break;
       case 'investorMe': result=investorMe_(input); break;
       case 'investorDashboard': result=investorDashboard_(input); break;
+      case 'investmentQuote': result=investmentQuote_(input); break;
       case 'investorLogout': result=investorLogout_(input); break;
       case 'investmentAdminSummary': result=investmentAdminSummary_(input); break;
       case 'investmentAdminInvestors': result=investmentAdminInvestors_(input); break;
