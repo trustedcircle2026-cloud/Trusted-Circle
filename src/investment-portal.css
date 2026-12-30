@@ -299,3 +299,21 @@ td{border-bottom-color:#edf1f5}
 .ip-payout-schedule li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #edf1f6;font-size:10px;color:#66788e}
 .ip-payout-schedule li strong{color:#173e70}
 @media(max-width:900px){.ip-dashboard.ip-multipage>.ip-heading{align-items:flex-start;flex-direction:column}.ip-dashboard.ip-multipage>.ip-heading .ip-status{width:100%;max-width:none;flex-basis:auto}}
+
+/* Payout schedule table: aligned with the calculator's input typography */
+.ip-dashboard.ip-multipage .ip-payout-left{margin-top:15px;padding:14px 15px;border:1px solid #dce5f0;border-radius:12px;background:#f8faff;color:#173e70}
+.ip-dashboard.ip-multipage .ip-payout-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ip-dashboard.ip-multipage .ip-payout-title>b{font-size:11px;font-weight:750;color:#183b68}
+.ip-dashboard.ip-multipage .ip-payout-title>span{font-size:10px;color:#72839a}
+.ip-dashboard.ip-multipage .ip-payout-table-wrap{overflow-x:auto}
+.ip-dashboard.ip-multipage .ip-payout-table{width:100%;min-width:0;border-collapse:collapse;table-layout:auto}
+.ip-dashboard.ip-multipage .ip-payout-table th{padding:9px 7px;text-align:left;font:inherit;font-size:10px;font-weight:750;color:#60738c;border-bottom:1px solid #dce5f0;white-space:nowrap}
+.ip-dashboard.ip-multipage .ip-payout-table td{padding:10px 7px;font:inherit;font-size:11px;color:#52657d;border-bottom:1px solid #e7edf5;white-space:nowrap}
+.ip-dashboard.ip-multipage .ip-payout-table td:last-child,.ip-dashboard.ip-multipage .ip-payout-table th:last-child{text-align:right}
+.ip-dashboard.ip-multipage .ip-payout-table td:last-child{font-weight:750;color:#173e70}
+.ip-dashboard.ip-multipage .ip-payout-total{display:flex;justify-content:space-between;gap:12px;padding:12px 7px 2px;font-size:11px;color:#52657d}
+.ip-dashboard.ip-multipage .ip-payout-total>b{font-size:12px;color:#173e70}
+.ip-dashboard.ip-multipage .ip-payout-expand{display:block;width:100%;margin-top:10px;padding:10px 12px;border:1px solid #cbd9eb;border-radius:8px;background:#fff;color:#17477d;font:inherit;font-size:10px;font-weight:750;cursor:pointer}
+.ip-dashboard.ip-multipage .ip-plan-controls input[type="date"]{font-family:inherit;font-size:12px;font-weight:600;letter-spacing:0;color:#243b53}
+.ip-dashboard.ip-multipage .ip-plan-controls input[type="date"]::-webkit-date-and-time-value{text-align:left}
+@media(max-width:900px){.ip-dashboard.ip-multipage .ip-payout-table th,.ip-dashboard.ip-multipage .ip-payout-table td{font-size:10px;padding:8px 5px}}
