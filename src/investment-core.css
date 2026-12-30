@@ -81,3 +81,116 @@
 .tc-invest-shell .tc-invest-toolbar{gap:14px;flex-wrap:wrap}
 .tc-invest-shell .tc-invest-toolbar>button{margin-left:auto}
 @media(max-width:760px){.tc-invest-shell{padding:14px 12px 36px}.tc-invest-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-invest-hero{padding:23px 19px}.tc-invest-top{flex-wrap:wrap;padding-bottom:10px}}
+
+
+/* Investor Portal-aligned Investment Admin shell */
+.tc-bank-admin{
+  width:100%;max-width:none;min-height:100vh;padding:0 0 0;
+  display:flex;flex-direction:column;overflow-x:clip;
+  background:#f3f6fa;color:#183553;
+}
+.tc-bank-admin .tc-admin-bank-head{display:contents}
+.tc-bank-admin .ip-bank-top{
+  min-height:82px;padding:12px clamp(18px,4vw,58px);
+  display:flex;align-items:center;gap:clamp(16px,2.6vw,36px);
+  background:#fff;border-bottom:1px solid #e4ebf3;
+  box-shadow:0 4px 20px rgba(13,47,83,.055);
+}
+.tc-bank-admin .tc-admin-brand{display:flex;align-items:center;gap:12px;min-width:260px;color:#123b6c;text-decoration:none}
+.tc-bank-admin .tc-admin-brand img{width:48px;height:48px;border-radius:14px;object-fit:cover}
+.tc-bank-admin .tc-admin-brand span{font-size:14px;font-weight:850;letter-spacing:.02em}
+.tc-bank-admin .tc-admin-brand small{display:block;margin-top:5px;color:#7890a9;font-size:8px;letter-spacing:.16em}
+.tc-bank-admin .tc-admin-search{display:flex;align-items:center;gap:10px;flex:1;max-width:560px;height:48px;padding:0 15px;border:1px solid #dce6f1;border-radius:13px;background:#f8fafd}
+.tc-bank-admin .tc-admin-search span{font-size:20px;color:#5e7896}
+.tc-bank-admin .tc-admin-search input{width:100%;border:0;outline:0;background:transparent;color:#173e70;font:inherit;font-size:12px}
+.tc-bank-admin .tc-admin-head-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tc-bank-admin .tc-admin-head-actions>span{font-size:9px;font-weight:850;letter-spacing:.14em;color:#607b98}
+.tc-bank-admin .tc-admin-head-actions button,.tc-bank-admin .tc-admin-head-actions a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;
+  border:1px solid #d8e3ef;border-radius:11px;background:#fff;color:#174678;
+  font-size:11px;font-weight:750;text-decoration:none;cursor:pointer;transition:all .2s ease;
+}
+.tc-bank-admin .tc-admin-head-actions button:hover,.tc-bank-admin .tc-admin-head-actions a:hover{background:#edf4fc;border-color:#b9cde3;transform:translateY(-1px)}
+.tc-bank-admin .tc-admin-nav{
+  order:1;display:flex;align-items:stretch;gap:clamp(8px,2vw,25px);
+  min-height:58px;padding:0 clamp(18px,4vw,58px);margin:0;
+  background:linear-gradient(105deg,#0b2b54,#174b7c);
+  border:0;box-shadow:0 6px 18px rgba(9,35,68,.13);
+  overflow-x:auto;scrollbar-width:thin;
+}
+.tc-bank-admin .tc-admin-nav button{
+  position:relative;flex:0 0 auto;min-height:58px;padding:0 18px;
+  border:0;border-radius:0;background:transparent;color:#d9e6f4;
+  font-size:11px;font-weight:750;white-space:nowrap;cursor:pointer;transition:color .2s ease,background .2s ease;
+}
+.tc-bank-admin .tc-admin-nav button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.tc-bank-admin .tc-admin-nav button.active{color:#fff;background:rgba(255,255,255,.08)}
+.tc-bank-admin .tc-admin-nav button.active:after{content:"";position:absolute;left:15px;right:15px;bottom:0;height:3px;border-radius:4px 4px 0 0;background:#fff}
+.tc-bank-admin .tc-admin-hero{
+  display:flex;align-items:center;justify-content:space-between;gap:28px;
+  width:calc(100% - clamp(28px,7vw,112px));max-width:1370px;margin:26px auto 18px;
+  padding:30px clamp(22px,3vw,42px);border:0;border-radius:20px;
+  color:#fff;background:linear-gradient(115deg,#0d2e58 0%,#174a7d 55%,#246c9f 100%);
+  box-shadow:0 14px 32px rgba(13,47,83,.16);animation:tc-admin-enter .5s ease both;
+}
+.tc-bank-admin .tc-admin-hero .ip-welcome-copy>span{font-size:9px;letter-spacing:.17em;font-weight:850;color:#a9c8e7}
+.tc-bank-admin .tc-admin-hero h1{margin:10px 0 8px;color:#fff;font-size:clamp(27px,3vw,39px);letter-spacing:-.045em}
+.tc-bank-admin .tc-admin-hero p{max-width:650px;margin:0;color:#d5e3f1;font-size:12px;line-height:1.7}
+.tc-bank-admin .tc-admin-hero-status{width:min(340px,34%);padding:16px 18px;border:1px solid rgba(255,255,255,.17);border-radius:14px;background:rgba(255,255,255,.08);box-shadow:none}
+.tc-bank-admin .tc-admin-hero-status b{font-size:9px;letter-spacing:.1em;color:#fff}
+.tc-bank-admin .tc-admin-hero-status p{margin-top:8px;font-size:10px}
+.tc-bank-admin .tc-admin-hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}
+.tc-bank-admin .tc-admin-hero-tags b{padding:8px 10px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(255,255,255,.08);color:#e1edfa;font-size:8px;letter-spacing:.08em}
+.tc-bank-admin>.tc-invest-alert,.tc-bank-admin>.tc-invest-notice,
+.tc-bank-admin>.tc-invest-metrics,.tc-bank-admin>.tc-invest-panel{
+  width:calc(100% - clamp(28px,7vw,112px));max-width:1370px;margin-left:auto;margin-right:auto;
+}
+.tc-bank-admin>.tc-invest-alert,.tc-bank-admin>.tc-invest-notice{margin-top:12px}
+.tc-bank-admin>.tc-invest-metrics,.tc-bank-admin>.tc-invest-panel{animation:tc-admin-enter .45s ease both}
+.tc-bank-admin>.tc-invest-panel{margin-top:16px}
+.tc-bank-admin .tc-invest-panel{border:1px solid #e0e8f1;border-radius:16px;background:#fff;box-shadow:0 8px 26px rgba(13,47,83,.055);padding:22px}
+.tc-bank-admin .tc-invest-panel-head h2,.tc-bank-admin .tc-invest-panel h2{font-size:18px;color:#173e70}
+.tc-bank-admin .tc-invest-panel-head small,.tc-bank-admin .tc-invest-panel>small{color:#b46b3c}
+.tc-bank-admin .tc-invest-table-wrap{border:1px solid #e2eaf3;border-radius:12px}
+.tc-bank-admin .tc-invest-table-wrap table{min-width:760px}
+.tc-bank-admin .tc-invest-table-wrap th{background:#f3f7fc;color:#657f9b}
+.tc-bank-admin .tc-invest-table-wrap td{color:#304c6c}
+.tc-bank-admin .tc-invest-action{border-radius:9px;background:#fff;color:#1d5591;border:1px solid #cbdced}
+.tc-bank-admin .tc-admin-metrics article{border:1px solid #e0e8f1;border-top:3px solid #2d67a5;border-radius:15px;box-shadow:0 7px 22px rgba(13,47,83,.055);transition:transform .2s ease,box-shadow .2s ease}
+.tc-bank-admin .tc-admin-metrics article:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(13,47,83,.1)}
+.tc-bank-admin .tc-admin-metrics article strong{color:#174a7d}
+.tc-bank-admin footer.tc-admin-dashboard-footer{
+  order:5;display:flex;align-items:center;justify-content:center;width:100%;min-height:112px;height:auto;
+  margin:34px 0 0;padding:22px clamp(20px,5vw,70px);border:0;border-radius:18px 18px 0 0;
+  background:linear-gradient(112deg,#0d2e58 0%,#174a7d 52%,#236b9d 100%);
+  color:#d8e6f4;box-shadow:0 -8px 26px rgba(13,47,83,.12);
+}
+.tc-bank-admin .tc-admin-dashboard-footer>div{display:flex;flex-direction:column;gap:7px;width:100%;max-width:1370px;text-align:center}
+.tc-bank-admin .tc-admin-dashboard-footer b{font-size:10px;letter-spacing:.13em;color:#fff}
+.tc-bank-admin .tc-admin-dashboard-footer span{font-size:10px;color:#d4e3f2}
+.tc-bank-admin .tc-admin-dashboard-footer small{font-size:9px;color:#aac4df}
+.tc-bank-admin .tc-invest-modal{border-radius:18px;box-shadow:0 24px 70px rgba(10,35,70,.28)}
+@keyframes tc-admin-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){
+ .tc-bank-admin .ip-bank-top{flex-wrap:wrap;padding:12px 18px;gap:12px}
+ .tc-bank-admin .tc-admin-brand{min-width:200px}
+ .tc-bank-admin .tc-admin-search{order:3;flex-basis:100%;max-width:none}
+ .tc-bank-admin .tc-admin-head-actions{margin-left:auto}
+ .tc-bank-admin .tc-admin-head-actions>span{display:none}
+ .tc-bank-admin .tc-admin-hero{flex-direction:column;align-items:stretch}
+ .tc-bank-admin .tc-admin-hero-status{width:100%}
+ .tc-bank-admin>.tc-invest-metrics,.tc-bank-admin>.tc-invest-panel,.tc-bank-admin>.tc-invest-alert,.tc-bank-admin>.tc-invest-notice{width:calc(100% - 28px)}
+}
+@media(max-width:620px){
+ .tc-bank-admin .tc-admin-nav{min-height:52px;padding:0 10px;gap:4px}
+ .tc-bank-admin .tc-admin-nav button{min-height:52px;padding:0 13px;font-size:10px}
+ .tc-bank-admin .tc-admin-hero{width:calc(100% - 24px);margin:16px auto 12px;padding:23px 19px;border-radius:16px}
+ .tc-bank-admin .tc-admin-hero h1{font-size:27px}
+ .tc-bank-admin>.tc-invest-metrics,.tc-bank-admin>.tc-invest-panel{width:calc(100% - 24px)}
+ .tc-bank-admin .tc-admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tc-bank-admin .tc-invest-panel{padding:16px}
+ .tc-bank-admin .tc-admin-overview{grid-template-columns:1fr}
+ .tc-bank-admin .tc-admin-overview>div+div{border-left:0;border-top:1px solid #e6ebf2;padding:15px 0 0}
+ .tc-bank-admin footer.tc-admin-dashboard-footer{min-height:94px;margin-top:22px;padding:18px 14px}
+}
+@media(prefers-reduced-motion:reduce){.tc-bank-admin *{animation:none!important;transition:none!important}}
