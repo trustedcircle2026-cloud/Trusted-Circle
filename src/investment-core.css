@@ -91,6 +91,7 @@
 }
 .tc-bank-admin .tc-admin-bank-head{display:contents}
 .tc-bank-admin .ip-bank-top{
+  order:0;
   min-height:82px;padding:12px clamp(18px,4vw,58px);
   display:flex;align-items:center;gap:clamp(16px,2.6vw,36px);
   background:#fff;border-bottom:1px solid #e4ebf3;
@@ -127,6 +128,7 @@
 .tc-bank-admin .tc-admin-nav button.active{color:#fff;background:rgba(255,255,255,.08)}
 .tc-bank-admin .tc-admin-nav button.active:after{content:"";position:absolute;left:15px;right:15px;bottom:0;height:3px;border-radius:4px 4px 0 0;background:#fff}
 .tc-bank-admin .tc-admin-hero{
+  order:2;
   display:flex;align-items:center;justify-content:space-between;gap:28px;
   width:calc(100% - clamp(28px,7vw,112px));max-width:1370px;margin:26px auto 18px;
   padding:30px clamp(22px,3vw,42px);border:0;border-radius:20px;
@@ -143,7 +145,7 @@
 .tc-bank-admin .tc-admin-hero-tags b{padding:8px 10px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(255,255,255,.08);color:#e1edfa;font-size:8px;letter-spacing:.08em}
 .tc-bank-admin>.tc-invest-alert,.tc-bank-admin>.tc-invest-notice,
 .tc-bank-admin>.tc-invest-metrics,.tc-bank-admin>.tc-invest-panel{
-  width:calc(100% - clamp(28px,7vw,112px));max-width:1370px;margin-left:auto;margin-right:auto;
+  order:3;width:calc(100% - clamp(28px,7vw,112px));max-width:1370px;margin-left:auto;margin-right:auto;
 }
 .tc-bank-admin>.tc-invest-alert,.tc-bank-admin>.tc-invest-notice{margin-top:12px}
 .tc-bank-admin>.tc-invest-metrics,.tc-bank-admin>.tc-invest-panel{animation:tc-admin-enter .45s ease both}
