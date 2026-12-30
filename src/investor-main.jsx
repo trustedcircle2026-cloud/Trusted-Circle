@@ -54,6 +54,7 @@ function InvestorWorkspace({data,token,busy,onLogout,onRefresh}){
   mount.replaceChildren();paymentWatchRef.current=false;
   const form=document.createElement('form');
   form.className='ip-razorpay-button-form';
+  form.addEventListener('submit',watchInvestmentPayment,true);
   const script=document.createElement('script');
   script.src='https://checkout.razorpay.com/v1/payment-button.js';
   script.async=true;
