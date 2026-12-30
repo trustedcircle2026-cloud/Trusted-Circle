@@ -21,6 +21,8 @@ CORE_HEADERS.InvestorOtpChallenges = ['ChallengeID','Email','Purpose','OTPHash',
 CORE_HEADERS.InvestorSessions = ['SessionID','InvestorID','TokenHash','ExpiresAt','CreatedAt','LastSeenAt','Status'];
 CORE_HEADERS.InvestmentLedger = ['LedgerID','InvestorID','EntryType','ProductType','Amount','Currency','Status','Reference','Description','EffectiveAt','CreatedAt','CreatedBy'];
 CORE_HEADERS.InvestmentRequests = ['RequestID','InvestorID','RequestType','Amount','Status','Notes','CreatedAt','UpdatedAt'];
+CORE_HEADERS.InvestmentPayments = ['RequestID','InvestorID','ProductType','TenureMonths','PayoutFrequency','Amount','Currency','PaymentButtonID','PaymentID','EventID','Status','InvestorEmail','InvestorMobile','CreatedAt','UpdatedAt','FailureReason'];
+CORE_HEADERS.InvestmentWebhookEvents = ['EventID','PaymentID','EventName','RequestID','ProcessingStatus','PayloadJSON','CreatedAt'];
 
 function setupCore() {
   var ss = coreSpreadsheet_();
