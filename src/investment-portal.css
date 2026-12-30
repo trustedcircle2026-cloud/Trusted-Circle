@@ -340,3 +340,18 @@ td{border-bottom-color:#edf1f5}
 .ip-dashboard.ip-multipage .ip-profile-edit-modal>label{display:block;margin:16px 0;color:#43566e;font-size:12px;font-weight:700}
 .ip-dashboard.ip-multipage .ip-profile-edit-modal input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #d6e0eb;border-radius:10px;background:#fff;color:#183b63;font:inherit}
 @media(max-width:720px){.ip-dashboard.ip-multipage .ip-kyc-documents article{width:100%;margin-right:0}}
+
+/* Profile update modal refinements and privacy controls */
+.ip-dashboard.ip-multipage .ip-review-modal{padding:30px 32px;gap:18px;border-radius:20px;box-shadow:0 24px 70px rgba(10,35,70,.28)}
+.ip-dashboard.ip-multipage .ip-review-modal>label{display:flex;flex-direction:column;gap:9px;margin:5px 0 8px;font-size:13px;font-weight:700;color:#40546d}
+.ip-dashboard.ip-multipage .ip-review-modal input:not([type=checkbox]){width:100%;min-height:44px;padding:12px 14px;border:1px solid #d5dfeb;border-radius:11px;background:#fff;color:#183b63;font:inherit;outline:none}
+.ip-dashboard.ip-multipage .ip-review-modal input:focus{border-color:#315fc1;box-shadow:0 0 0 3px rgba(49,95,193,.12)}
+.ip-dashboard.ip-multipage .ip-review-modal .ip-primary{margin-top:8px;min-height:48px;border-radius:11px}
+.ip-dashboard.ip-multipage .ip-review-modal .ip-modal-close{align-self:flex-end;margin-bottom:-8px}
+.ip-dashboard.ip-multipage .ip-profile-grid>span>b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ip-dashboard.ip-multipage .ip-reveal-btn{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border:1px solid #d7e1ed;border-radius:50%;background:#fff;color:#2454a0;font-size:14px;cursor:pointer}
+.ip-success-toast{position:fixed;z-index:1200;top:24px;left:50%;display:flex;align-items:center;gap:13px;min-width:290px;max-width:min(92vw,480px);padding:15px 20px;border:1px solid #b8e5c8;border-radius:15px;background:#f0fff5;color:#176b3a;box-shadow:0 16px 40px rgba(10,50,30,.2);animation:ip-toast-rise .45s cubic-bezier(.2,.8,.2,1) both;transform:translateX(-50%)}
+.ip-success-check{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#159447;color:#fff;font-size:19px;font-weight:900;animation:ip-check-pop .45s .12s both}
+@keyframes ip-toast-rise{from{opacity:0;transform:translate(-50%,22px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes ip-check-pop{from{transform:scale(.35);opacity:.2}to{transform:scale(1);opacity:1}}
+@media(max-width:600px){.ip-dashboard.ip-multipage .ip-review-modal{padding:22px 18px;gap:14px}}
