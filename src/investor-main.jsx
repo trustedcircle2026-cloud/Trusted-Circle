@@ -45,7 +45,8 @@ function InvestmentPlanner({onContinue}){
 
 function InvestorWorkspace({data,token,busy,onLogout,onRefresh}){
  const [page,setPage]=useState('home'),[profileMenu,setProfileMenu]=useState(false),[modal,setModal]=useState(false),[terms,setTerms]=useState(false),[plan,setPlan]=useState(null),[supportOpen,setSupportOpen]=useState(false),[paymentRequest,setPaymentRequest]=useState(null),[paymentBusy,setPaymentBusy]=useState(false),[paymentError,setPaymentError]=useState(''),[showBalances,setShowBalances]=useState(false),[incomeCycle,setIncomeCycle]=useState('Monthly'),[edit,setEdit]=useState(''),[editVal,setEditVal]=useState(''),[bankVal,setBankVal]=useState({name:'',account:'',ifsc:'',upiId:''}),[otpId,setOtpId]=useState(''),[otp,setOtp]=useState(''),[emailStep,setEmailStep]=useState(''),[newEmail,setNewEmail]=useState(''),[editError,setEditError]=useState(''),[editBusy,setEditBusy]=useState(false),[revealed,setRevealed]=useState({}),[success,setSuccess]=useState('');
- const paymentMountRef=useRef(null);\n const nav=[['home','Home'],['fd-rd','FD/RD'],['holdings','Holdings'],['statements','Statements']];
+ const paymentMountRef=useRef(null);
+ const nav=[['home','Home'],['fd-rd','FD/RD'],['holdings','Holdings'],['statements','Statements']];
  useEffect(()=>{if(!success)return;const timer=setTimeout(()=>setSuccess(''),8000);return()=>clearTimeout(timer)},[success]);
  useEffect(()=>{
   const mount=paymentMountRef.current;
