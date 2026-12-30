@@ -355,3 +355,7 @@ td{border-bottom-color:#edf1f5}
 @keyframes ip-toast-rise{from{opacity:0;transform:translate(-50%,22px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes ip-check-pop{from{transform:scale(.35);opacity:.2}to{transform:scale(1);opacity:1}}
 @media(max-width:600px){.ip-dashboard.ip-multipage .ip-review-modal{padding:22px 18px;gap:14px}}
+
+/* Dashboard pages: suppress the registration disclaimer/footer strip entirely. */
+.ip-dashboard .ip-foot,
+.ip-dashboard.ip-multipage .ip-foot{display:none!important;height:0!important;margin:0!important;padding:0!important;visibility:hidden!important}
