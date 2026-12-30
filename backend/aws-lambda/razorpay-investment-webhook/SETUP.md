@@ -27,7 +27,7 @@ A pending request is created with a unique `RequestID`. Automatic credit require
 
 The Core handler also checks captured status, INR currency, exact amount, matching investor email, event idempotency and payment idempotency. If the request note is missing or any check fails, it does **not** credit holdings; it logs a review-required event.
 
-A static Payment Button ID alone is not a unique per-investment request reference. Do not enable automatic credits until the chosen Payment Button checkout can carry the unique request ID into Razorpay payment notes and a real test webhook confirms that exact field. If it cannot, replace the static buttons with a dynamic Razorpay integration that creates a server-side Order/Payment Link and includes the request reference. Do not try to solve this by matching only email and amount.
+A static Payment Button ID alone is not a unique per-investment request reference. Razorpay's Payment Button documentation says custom-field values are available in the Transaction Details report; it does not establish that a dynamically entered custom field is copied into `payment.entity.notes`. Therefore do not assume that adding a custom field will satisfy this webhook's `notes.tc_investment_request_id` check. Do not enable checkout or automatic credits until a Test Mode webhook payload proves that the exact request ID appears at `payload.payment.entity.notes.tc_investment_request_id`. If it does not, the safe alternative is a dynamic server-side Order/Payment Link flow, which requires Razorpay API credentials. The webhook signing secret is not an API credential and cannot create Orders or Payment Links. Never match only by email and amount.
 
 ## Apps Script setup
 
@@ -79,7 +79,7 @@ After Apps Script is deployed, an authenticated investor can create a pending re
 }
 ```
 
-The response contains `requestId`, `paymentButtonId`, and the required payment note. The current portal review modal is not yet wired to this action or to a payment checkout. Do not manually mark requests confirmed.
+The response contains `requestId`, `paymentButtonId`, and the required payment note. The investor portal checkout remains intentionally blocked until the request ID is proven to reach `payment.entity.notes` in a real Test Mode webhook. The planner and backend currently restrict amounts to ₹1,000–₹5,000 because only those five fixed Payment Button IDs are configured. Do not manually mark requests confirmed.
 
 ## Verification checklist
 
