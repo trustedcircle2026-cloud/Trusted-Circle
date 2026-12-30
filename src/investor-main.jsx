@@ -15,7 +15,7 @@ function payoutSchedule(startDate,tenure,frequency){
  dates.push(isoDate(end));return dates
 }
 function InvestmentPlanner({onContinue}){
- const [product,setProduct]=useState('FD'),[tenure,setTenure]=useState(3),[amount,setAmount]=useState('1000'),[payout,setPayout]=useState('Quarterly'),[startDate,setStartDate]=useState(isoDate(new Date()));
+ const [product,setProduct]=useState('FD'),[tenure,setTenure]=useState(3),[amount,setAmount]=useState('1000'),[payout,setPayout]=useState('Quarterly'),[startDate,setStartDate]=useState(isoDate(new Date())),[quoting,setQuoting]=useState(false),[quoteError,setQuoteError]=useState('');
  const rates={3:9,6:10,9:11,12:12},numericAmount=Number(amount);
  const validAmount=amount.trim()!==''&&Number.isInteger(numericAmount)&&numericAmount>=1000&&numericAmount<=10000&&numericAmount%1000===0;
  const rate=rates[tenure],payoutMonths={Monthly:1,Quarterly:3,Yearly:12}[payout],schedule=payoutSchedule(startDate,tenure,payout);
@@ -37,7 +37,7 @@ function InvestmentPlanner({onContinue}){
   </div><div className="ip-estimate"><span className="ip-kicker">ESTIMATED PAYOUT</span><strong>{validAmount?money(payoutEstimate):'—'}</strong><small>Average per {payout.toLowerCase()} payout cycle</small>
    <div className="ip-estimate-row"><span>Applicable rate</span><b>{rate}% p.a.</b></div><div className="ip-estimate-row"><span>Total estimated interest</span><b>{validAmount?money(totalInterest):'—'}</b></div><div className="ip-estimate-row"><span>Number of payout dates</span><b>{cycles}</b></div><div className="ip-estimate-row"><span>Maturity date</span><b>{new Date(maturityDate+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</b></div><div className="ip-estimate-row"><span>{product==='FD'?'Principal':'Total contributions'}</span><b>{validAmount?money(product==='FD'?numericAmount:numericAmount*tenure):'—'}</b></div><div className="ip-estimate-total"><span>Indicative total value</span><b>{validAmount?money(maturity):'—'}</b></div>
    <div className="ip-payout-schedule"><b>Scheduled payout dates</b><ol>{schedule.map((d,i)=><li key={d}><span>Payment {i+1}</span><strong>{new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</strong></li>)}</ol></div>
-   <button type="button" className="ip-primary" disabled={!validAmount||!startDate} onClick={()=>onContinue({product,tenure,amount:numericAmount,payout,rate,estimatedInterest:totalInterest,estimatedPayout:payoutEstimate,maturity,startDate,maturityDate,payoutDates:schedule})}>Review investment details</button>
+   <button type="button" className="ip-primary" disabled={!validAmount||!startDate||quoting} onClick={async()=>{setQuoting(true);setQuoteError('');try{const quote=await call('investmentQuote',{product,tenure,amount:numericAmount,payout,startDate});onContinue({...quote,maturity:quote.indicativeTotal});}catch(e){setQuoteError(e.message||'Unable to calculate the investment schedule.');}finally{setQuoting(false);}}}>{quoting?'Calculating securely…':'Review investment details'}</button>{quoteError&&<p className="ip-error">{quoteError}</p>}
   </div></div></section>
 }
 
