@@ -195,3 +195,25 @@
 .core-dashboard-quick-actions>button:hover{background:#f0f5f0;border-color:#d5e1d6;color:#276b47}
 @media(max-width:900px){.core-dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.core-dashboard-main-grid,.core-dashboard-lower-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.core-utility-head{align-items:start;flex-direction:column;margin-top:2px}.core-utility-head h1{font-size:22px}.core-dashboard-kpis{gap:8px}.core-dashboard-kpi{min-height:105px;padding:13px}.core-dashboard-kpi strong{font-size:23px}.core-dashboard-section-head{align-items:start;flex-direction:column}.core-dashboard-panel{padding:13px}.core-dashboard-quick-actions{align-items:stretch}.core-dashboard-quick-actions>span{width:100%}}
+
+
+/* Trusted Circle Core - consistent rounded banking surfaces */
+:root{--tc-surface-radius:14px;--tc-card-shadow:0 7px 24px rgba(20,48,78,.075),0 1px 3px rgba(20,48,78,.045)}
+.core-login-card,.core-login-form,.core-panel,.core-detail-panel,.core-dashboard-panel,.core-dashboard-kpi,.core-stat-card,.core-table-wrap,.core-modal,.core-drawer,.core-setup-card,.core-integration-card{border-radius:var(--tc-surface-radius)!important;box-shadow:var(--tc-card-shadow)}
+.core-business-entry,.core-business-row,.core-business-go,.core-toolbar input,.core-search input,.core-filter select,.core-form input,.core-form select,.core-form textarea,.core-login-form input,.core-login-form button,.core-button,.core-primary-button,.core-secondary-button{border-radius:10px!important}
+.core-detail-grid>div,.core-dashboard-kpi,.core-stat,.core-stat-card{border-radius:12px!important}
+.core-business-list{overflow:hidden;border-radius:15px;box-shadow:var(--tc-card-shadow)}
+.core-business-entry{overflow:hidden}
+.core-business-row{min-height:66px}
+.core-detail-panel{margin-top:16px;padding:22px}
+.core-detail-grid{gap:12px}
+.core-detail-grid>div{padding:14px;background:#f5f8fc;border:1px solid #e8edf4}
+.core-investment-readiness{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.core-investment-readiness>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:15px;border:1px solid #e3eaf2;border-radius:12px;background:linear-gradient(145deg,#fff,#f7f9fc);box-shadow:0 5px 16px rgba(24,54,90,.06)}
+.core-investment-readiness small{font-size:10px;line-height:1.5;color:#718096}
+.core-investment-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.core-investment-actions a{display:inline-flex;align-items:center;gap:16px;padding:11px 15px;border-radius:10px;background:#173f75;color:#fff;text-decoration:none;font-size:11px;font-weight:700;box-shadow:0 5px 13px rgba(23,63,117,.16)}
+.core-investment-actions a+ a{background:#fff;color:#173f75;border:1px solid #cbd8e8}
+.core-detail-panel .core-stat-grid{margin:13px 0}
+.core-detail-panel table{border-radius:10px;overflow:hidden}
+@media(max-width:650px){.core-investment-readiness{grid-template-columns:1fr}.core-detail-panel{padding:15px}.core-investment-actions a{flex:1;justify-content:space-between}}
