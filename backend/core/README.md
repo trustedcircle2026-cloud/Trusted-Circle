@@ -167,8 +167,8 @@ The Investment module uses the **same Core spreadsheet** configured by `CORE_SPR
 1. Copy the latest `backend/core/*.gs` files into the existing Core Apps Script project, including `InvestmentService.gs`.
 2. Confirm `CORE_SPREADSHEET_ID` points to the existing Core database spreadsheet.
 3. Run `setupCore()` once. It adds missing sheets and columns without clearing existing records.
-4. Deploy a **new version** of the Core Apps Script Web App, execute as the owner account, and retain the existing web app URL.
-5. Authorize the requested Google Sheets, Drive and Mail scopes when prompted. The first investor registration creates a private Drive folder named `Trusted Circle Invest - Private KYC` and stores its ID in `INVESTOR_KYC_FOLDER_ID`. Do not make this folder public.
+4. Run `authorizeInvestmentServices_()` once from the Apps Script editor and approve the Google Drive and Mail permissions. This creates the private KYC folder and stores `INVESTOR_KYC_FOLDER_ID` automatically.
+5. Deploy a **new version** of the Core Apps Script Web App, execute as the owner account, and retain the existing web app URL.
 6. Confirm the frontend build environment variable `VITE_CORE_API_URL` is the active Core Apps Script `/exec` URL. The investor portal and admin dashboard use this same endpoint.
 7. Open `/Investor.html` for investor registration/login and `/Core/Investmentcore.html` for owner administration.
 
