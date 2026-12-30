@@ -133,3 +133,22 @@ function investmentAdminSetInvestorStatus_(input){
  coreAppendAudit_(owner.Email,'INVESTOR_ACCOUNT_'+status,'INVESTOR',id,'SUCCESS',{note:note});
  return{investorId:id,status:status};
 }
+
+
+/** Server-side indicative date/interest quote. Does not create an investment or payment. */
+function investmentQuote_(input){
+ var product=String(input.product||'').toUpperCase(),tenure=Number(input.tenure),amount=Number(input.amount),frequency=String(input.payout||'').toUpperCase();
+ var rates={3:9,6:10,9:11,12:12},rate=rates[tenure],interval={MONTHLY:1,QUARTERLY:3,YEARLY:12}[frequency];
+ if(['FD','RD'].indexOf(product)<0||!rate||!interval)throw new Error('Invalid investment product, tenure or payout frequency.');
+ if(!Number.isInteger(amount)||amount<1000||amount>10000||amount%1000!==0)throw new Error('Amount must be ₹1,000 to ₹10,000 in multiples of ₹1,000.');
+ var startText=String(input.startDate||'');if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(startText))throw new Error('Enter a valid investment start date.');
+ var parts=startText.split('-').map(Number),start=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));
+ if(start.getUTCFullYear()!==parts[0]||start.getUTCMonth()!==parts[1]-1||start.getUTCDate()!==parts[2])throw new Error('Enter a valid investment start date.');
+ function dateText(d){return d.toISOString().slice(0,10);}
+ var maturity=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+tenure,25)),dates=[],step=interval;
+ while(step<tenure){dates.push(dateText(new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+step,25))));step+=interval;}
+ dates.push(dateText(maturity));
+ var interest=product==='FD'?amount*rate*tenure/1200:amount*rate/1200*(tenure*(tenure+1)/2);
+ var contribution=product==='FD'?amount:amount*tenure,perCycle=product==='FD'?amount*rate*Math.min(interval,tenure)/1200:interest/dates.length;
+ return{product:product,tenure:tenure,amount:amount,rate:rate,payout:frequency,startDate:startText,maturityDate:dateText(maturity),payoutDates:dates,estimatedInterest:Math.round(interest*100)/100,estimatedPayout:Math.round(perCycle*100)/100,totalContribution:contribution,indicativeTotal:Math.round((contribution+interest)*100)/100,calculationBasis:'Annual simple interest; indicative only'};
+}
