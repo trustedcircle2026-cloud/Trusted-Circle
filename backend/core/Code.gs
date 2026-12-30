@@ -24,6 +24,7 @@ function doPost(e) {
       case 'investorEmailChangeVerify': result=investorEmailChangeVerify_(input); break;
       case 'investmentQuote': result=investmentQuote_(input); break;
       case 'investmentCreatePaymentRequest': result=investmentCreatePaymentRequest_(input); break;
+      case 'investmentPaymentStatus': result=investmentPaymentStatus_(input); break;
       case 'investmentRazorpayWebhook': result=investmentRazorpayWebhook_(input); break;
       case 'investorLogout': result=investorLogout_(input); break;
       case 'investmentAdminSummary': result=investmentAdminSummary_(input); break;
