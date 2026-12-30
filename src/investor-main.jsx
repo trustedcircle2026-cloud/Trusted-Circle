@@ -7,18 +7,20 @@ async function call(action,params={}){if(!API)throw Error('Investor backend is n
 function fileData(file){return new Promise((resolve,reject)=>{if(!file)return reject(Error('Select the required file.'));if(file.size>2500000)return reject(Error('Each document must be 2.5 MB or smaller.'));const reader=new FileReader();reader.onload=()=>resolve({name:file.name,data:reader.result});reader.onerror=()=>reject(Error('Unable to read selected file.'));reader.readAsDataURL(file)})}
 
 function InvestmentPlanner(){
- const [product,setProduct]=useState('FD'),[tenure,setTenure]=useState(3),[amount,setAmount]=useState(1000),[payout,setPayout]=useState('Quarterly');
+ const [product,setProduct]=useState('FD'),[tenure,setTenure]=useState(3),[amount,setAmount]=useState('1000'),[payout,setPayout]=useState('Quarterly');
  const rates={3:9,6:10,9:11,12:12};
+ const numericAmount=Number(amount);
+ const validAmount=amount.trim()!==''&&Number.isInteger(numericAmount)&&numericAmount>=1000&&numericAmount<=10000&&numericAmount%1000===0;
  const rate=rates[tenure];
  const payoutMonths={Monthly:1,Quarterly:3,Yearly:12}[payout];
  const cycles=Math.ceil(tenure/payoutMonths);
- const totalInterest=product==='FD'
-  ? amount*rate*tenure/1200
-  : amount*rate/1200*(tenure*(tenure+1)/2);
- const payoutEstimate=product==='FD'
-  ? amount*rate*Math.min(payoutMonths,tenure)/1200
-  : totalInterest/cycles;
- const maturity=product==='FD'?amount+totalInterest:amount*tenure+totalInterest;
+ const totalInterest=validAmount?(product==='FD'
+  ? numericAmount*rate*tenure/1200
+  : numericAmount*rate/1200*(tenure*(tenure+1)/2)):0;
+ const payoutEstimate=validAmount?(product==='FD'
+  ? numericAmount*rate*Math.min(payoutMonths,tenure)/1200
+  : totalInterest/cycles):0;
+ const maturity=product==='FD'?numericAmount+totalInterest:numericAmount*tenure+totalInterest;
  const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
  return <section className="ip-panel ip-planner">
   <div className="ip-section-head"><div><span className="ip-kicker">PLAN BEFORE YOU INVEST</span><h2>Investment calculator</h2><p>Review the indicative interest and payout before proceeding.</p></div><span className="ip-secure-tag">SIMPLE INTEREST</span></div>
@@ -26,20 +28,20 @@ function InvestmentPlanner(){
    <div className="ip-plan-controls">
     <label>Investment product<select value={product} onChange={e=>setProduct(e.target.value)}><option value="FD">Fixed Deposit (FD)</option><option value="RD">Recurring Deposit (RD)</option></select></label>
     <label>Tenure<select value={tenure} onChange={e=>setTenure(Number(e.target.value))}>{[3,6,9,12].map(n=><option key={n} value={n}>{n} months · {rates[n]}% p.a.</option>)}</select></label>
-    <label>{product==='FD'?'Deposit amount':'Monthly instalment'}<select value={amount} onChange={e=>setAmount(Number(e.target.value))}>{[1000,2000,3000,4000,5000,6000,7000,8000,9000,10000].map(n=><option key={n} value={n}>{money(n)}</option>)}</select></label>
+    <label>{product==='FD'?'Deposit amount':'Monthly instalment'}<input type="number" inputMode="numeric" min="1000" max="10000" step="1000" placeholder="Enter amount (₹1,000–₹10,000)" value={amount} aria-invalid={!validAmount} aria-describedby="ip-amount-validation" onChange={e=>setAmount(e.target.value)}/><span id="ip-amount-validation" className={!validAmount?'ip-amount-error':'ip-amount-hint'}>{validAmount?'Enter an amount in multiples of ₹1,000.': 'Invalid amount. Enter ₹1,000 to ₹10,000 in multiples of ₹1,000.'}</span></label>
     <label>Interest payout frequency<select value={payout} onChange={e=>setPayout(e.target.value)}>{['Monthly','Quarterly','Yearly'].map(x=><option key={x}>{x}</option>)}</select></label>
     <p className="ip-assumption">Rates are treated as annual simple-interest rates. RD estimate assumes each monthly instalment earns simple interest for the remaining deposit tenure. Payout is an average per selected cycle; actual schedule must be confirmed in the final product terms.</p>
    </div>
    <div className="ip-estimate">
     <span className="ip-kicker">ESTIMATED PAYOUT</span>
-    <strong>{money(payoutEstimate)}</strong>
+    <strong>{validAmount?money(payoutEstimate):'—'}</strong>
     <small>Average per {payout.toLowerCase()} payout cycle</small>
     <div className="ip-estimate-row"><span>Applicable rate</span><b>{rate}% p.a.</b></div>
-    <div className="ip-estimate-row"><span>Total estimated interest</span><b>{money(totalInterest)}</b></div>
+    <div className="ip-estimate-row"><span>Total estimated interest</span><b>{validAmount?money(totalInterest):'—'}</b></div>
     <div className="ip-estimate-row"><span>Number of payout cycles</span><b>{cycles}</b></div>
-    <div className="ip-estimate-row"><span>{product==='FD'?'Principal':'Total contributions'}</span><b>{money(product==='FD'?amount:amount*tenure)}</b></div>
-    <div className="ip-estimate-total"><span>Indicative total value</span><b>{money(maturity)}</b></div>
-    <button type="button" className="ip-primary" disabled>Investment booking will open after product approval</button>
+    <div className="ip-estimate-row"><span>{product==='FD'?'Principal':'Total contributions'}</span><b>{validAmount?money(product==='FD'?numericAmount:numericAmount*tenure):'—'}</b></div>
+    <div className="ip-estimate-total"><span>Indicative total value</span><b>{validAmount?money(maturity):'—'}</b></div>
+    <button type="button" className="ip-primary" disabled={!validAmount}>Investment booking will open after product approval</button>
    </div>
   </div>
  </section>
