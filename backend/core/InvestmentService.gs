@@ -106,3 +106,12 @@ function investmentAdminSummary_(input){
 function investmentAdminInvestors_(input){
  coreAuthenticate_(input.token);return{investors:coreReadRows_('Investors').map(function(x){return{investorId:x.InvestorID,fullName:x.FullName,email:x.Email,mobile:x.Mobile,kycStatus:x.KYCStatus,status:x.Status,createdAt:x.CreatedAt,panLast4:x.PANLast4,aadhaarLast4:x.AadhaarLast4};}).reverse()};
 }
+
+function investmentAdminReviewKyc_(input){
+ var owner=coreAuthenticate_(input.token),id=String(input.investorId||''),decision=String(input.decision||'').toUpperCase(),note=String(input.note||'').trim().slice(0,500);
+ if(['VERIFIED','REJECTED','PENDING_REVIEW'].indexOf(decision)<0)throw new Error('Invalid KYC decision.');
+ var row=coreFindById_('Investors','InvestorID',id);if(!row)throw new Error('Investor not found.');
+ coreUpdateById_('Investors','InvestorID',id,{KYCStatus:decision,UpdatedAt:investNow_()});
+ coreAppendAudit_(owner.Email,'INVESTOR_KYC_'+decision,'INVESTOR',id,'SUCCESS',{note:note});
+ return{investorId:id,kycStatus:decision};
+}
