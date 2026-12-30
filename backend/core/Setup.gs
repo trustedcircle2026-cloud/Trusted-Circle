@@ -17,7 +17,7 @@ CORE_HEADERS[CORE_CONFIG.SHEETS.SETTINGS] = ['SettingKey','SettingValue','Descri
 
 // Trusted Circle Invest: investor records and private portal security.
 CORE_HEADERS.Investors = ['InvestorID','FullName','Mobile','Email','PANLast4','AadhaarLast4','BankName','BankAccountLast4','IFSC','UPIId','PhotoFileId','PANFileId','AadhaarFileId','AddressProofFileId','KYCStatus','AgreementVersion','AgreementAcceptedAt','AgreementName','Status','CreatedAt','UpdatedAt'];
-CORE_HEADERS.InvestorOtpChallenges = ['ChallengeID','Email','Purpose','OTPHash','ExpiresAt','Attempts','Status','CreatedAt','UsedAt'];
+CORE_HEADERS.InvestorOtpChallenges = ['ChallengeID','Email','Purpose','OTPHash','ExpiresAt','Attempts','Status','CreatedAt','UsedAt','InvestorID','TargetValue'];
 CORE_HEADERS.InvestorSessions = ['SessionID','InvestorID','TokenHash','ExpiresAt','CreatedAt','LastSeenAt','Status'];
 CORE_HEADERS.InvestmentLedger = ['LedgerID','InvestorID','EntryType','Amount','Currency','Status','Reference','Description','EffectiveAt','CreatedAt','CreatedBy'];
 CORE_HEADERS.InvestmentRequests = ['RequestID','InvestorID','RequestType','Amount','Status','Notes','CreatedAt','UpdatedAt'];
