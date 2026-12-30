@@ -228,3 +228,51 @@ td{border-bottom-color:#edf1f5}
 .ip-dashboard .ip-home-summary,.ip-dashboard .ip-status,.ip-dashboard .ip-panel{border-radius:14px;box-shadow:0 9px 28px rgba(10,39,75,.075),0 2px 5px rgba(10,39,75,.035)}
 @media(min-width:1500px){.ip-page-stage{max-width:1600px}.ip-heading{padding-left:max(6vw,calc((100vw - 1450px)/2));padding-right:max(6vw,calc((100vw - 1450px)/2))}.ip-heading h1,.ip-heading p{max-width:1450px}}
 @media(max-width:760px){.ip-shell.ip-dashboard.ip-multipage{padding-bottom:24px}.ip-bank-top{gap:12px;padding-left:15px;padding-right:15px}.ip-bank-nav{gap:25px;padding-left:15px;padding-right:15px;overflow-x:auto}.ip-heading{min-height:175px;padding:32px 18px 36px}.ip-heading h1,.ip-heading p{margin-left:0;margin-right:0}.ip-page-stage{padding:16px 12px 0}}
+
+
+/* Investor portal v2 — distinct full-screen banking workspace */
+.ip-shell.ip-dashboard.ip-multipage{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:78px auto 1fr;align-content:start;min-height:100vh;width:100%;max-width:none;margin:0;padding:0;background:#f3f6fb;overflow-x:clip}
+.ip-dashboard.ip-multipage>.ip-bank-header{grid-column:1/-1;grid-row:1/2;display:contents}
+.ip-dashboard.ip-multipage .ip-bank-top{grid-column:1/-1;grid-row:1;height:78px;max-width:none;width:100%;padding:0 clamp(22px,3vw,52px);display:flex;gap:30px;background:#0c2d58;border-bottom:1px solid rgba(255,255,255,.12)}
+.ip-dashboard.ip-multipage .ip-bank-brand{min-width:220px;font-size:15px}
+.ip-dashboard.ip-multipage .ip-bank-brand img{width:42px;height:42px;object-fit:contain;border-radius:11px;background:#fff;padding:2px}
+.ip-dashboard.ip-multipage .ip-bank-search{height:42px;max-width:520px;flex:1;margin-left:20px;border-radius:11px}
+.ip-dashboard.ip-multipage .ip-bank-tools{margin-left:auto;gap:12px}
+.ip-dashboard.ip-multipage .ip-bank-tools button{padding:10px 16px;border-radius:10px}
+.ip-dashboard.ip-multipage .ip-bank-nav{grid-column:1;grid-row:2/4;position:relative;top:auto;left:auto;z-index:4;width:232px;height:calc(100vh - 78px);min-height:600px;padding:28px 14px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;overflow:visible;background:linear-gradient(180deg,#0b2b54,#102f59);border:0;box-shadow:5px 0 24px rgba(9,35,68,.09)}
+.ip-dashboard.ip-multipage .ip-bank-nav button{width:100%;min-height:48px;padding:0 18px;text-align:left;border:0;border-radius:11px;background:transparent;color:#d5e2f2;font-size:12px;font-weight:700;letter-spacing:.01em}
+.ip-dashboard.ip-multipage .ip-bank-nav button:hover{background:rgba(255,255,255,.09);color:#fff}
+.ip-dashboard.ip-multipage .ip-bank-nav button.active{background:#fff;color:#123b6c;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+.ip-dashboard.ip-multipage .ip-bank-nav button.active:after{content:"";float:right;width:6px;height:6px;margin-top:6px;border-radius:50%;background:#cf1234}
+.ip-dashboard.ip-multipage>.ip-heading{grid-column:2;grid-row:2;width:auto;max-width:none;min-height:190px;margin:0;padding:38px clamp(24px,4vw,62px) 34px;background:linear-gradient(115deg,#123d70 0%,#15518a 58%,#1b6099 100%);border-bottom:1px solid rgba(255,255,255,.08)}
+.ip-dashboard.ip-multipage>.ip-heading:before{background:radial-gradient(ellipse at 86% 24%,rgba(131,194,241,.22),transparent 38%),linear-gradient(90deg,rgba(3,20,48,.12),transparent 65%)}
+.ip-dashboard.ip-multipage>.ip-heading:after{right:5%;top:-360px;width:650px;height:650px;border-color:rgba(255,255,255,.1);box-shadow:0 0 0 55px rgba(255,255,255,.025),0 0 0 110px rgba(255,255,255,.018)}
+.ip-dashboard.ip-multipage>.ip-heading>span,.ip-dashboard.ip-multipage>.ip-heading h1,.ip-dashboard.ip-multipage>.ip-heading p{max-width:1450px;margin-left:0;margin-right:0}
+.ip-dashboard.ip-multipage>.ip-heading h1{font-size:clamp(30px,2.5vw,40px);margin-top:12px}
+.ip-dashboard.ip-multipage>.ip-heading p{font-size:13px}
+.ip-dashboard.ip-multipage>.ip-page-stage{grid-column:2;grid-row:3;width:100%;max-width:none;min-width:0;margin:0;padding:26px clamp(22px,3.5vw,56px) 0}
+.ip-dashboard.ip-multipage .ip-status,.ip-dashboard.ip-multipage .ip-home-summary,.ip-dashboard.ip-multipage .ip-panel{max-width:none;width:100%;margin-left:0;margin-right:0;border-radius:16px;padding:22px 24px}
+.ip-dashboard.ip-multipage .ip-status{margin-top:0;margin-bottom:18px}
+.ip-dashboard.ip-multipage .ip-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ip-dashboard.ip-multipage .ip-summary-grid article{padding:19px;border-radius:13px}
+.ip-dashboard.ip-multipage .ip-summary-grid article strong{font-size:clamp(20px,1.8vw,27px)}
+.ip-dashboard.ip-multipage .ip-home-actions{display:flex;align-items:center;justify-content:space-between;gap:22px}
+.ip-dashboard.ip-multipage .ip-foot{grid-column:2;margin:18px clamp(22px,3.5vw,56px) 0;padding-bottom:28px}
+@media(max-width:900px){
+ .ip-shell.ip-dashboard.ip-multipage{display:flex;flex-direction:column}
+ .ip-dashboard.ip-multipage .ip-bank-top{height:auto;min-height:72px;flex-wrap:wrap;padding:12px 18px;gap:12px}
+ .ip-dashboard.ip-multipage .ip-bank-brand{min-width:0}
+ .ip-dashboard.ip-multipage .ip-bank-search{order:3;flex-basis:100%;max-width:none;margin:0}
+ .ip-dashboard.ip-multipage .ip-bank-nav{position:static;width:100%;height:auto;min-height:0;flex-direction:row;gap:7px;padding:9px 14px;overflow-x:auto;box-shadow:none}
+ .ip-dashboard.ip-multipage .ip-bank-nav button{width:auto;min-width:max-content;min-height:42px;padding:0 14px;text-align:center}
+ .ip-dashboard.ip-multipage>.ip-heading{width:100%;min-height:160px;padding:28px 20px}
+ .ip-dashboard.ip-multipage>.ip-page-stage{padding:18px 14px 0}
+ .ip-dashboard.ip-multipage .ip-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ip-dashboard.ip-multipage .ip-foot{margin:16px 14px 0}
+}
+@media(max-width:520px){
+ .ip-dashboard.ip-multipage .ip-summary-grid{grid-template-columns:1fr}
+ .ip-dashboard.ip-multipage .ip-status,.ip-dashboard.ip-multipage .ip-home-summary,.ip-dashboard.ip-multipage .ip-panel{padding:17px}
+ .ip-dashboard.ip-multipage .ip-home-actions{align-items:stretch}
+ .ip-dashboard.ip-multipage .ip-home-actions .ip-primary{width:100%}
+}
