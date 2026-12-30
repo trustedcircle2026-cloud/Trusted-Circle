@@ -215,7 +215,7 @@ function investmentPaymentStatus_(input){
   var rows=coreReadRows_('InvestmentLedger');
   for(var i=rows.length-1;i>=0;i--)if(String(rows[i].InvestorID)===String(inv.InvestorID)&&String(rows[i].Reference)===String(request.PaymentID)&&String(rows[i].Status)==='CONFIRMED'){ledger={ledgerId:rows[i].LedgerID,reference:rows[i].Reference,amount:Number(rows[i].Amount||0),effectiveAt:rows[i].EffectiveAt||rows[i].CreatedAt};break;}
  }
- return{requestId:requestId,status:String(request.Status||'PENDING_PAYMENT'),paymentId:String(request.PaymentID||''),amount:Number(request.Amount||0),ledger:ledger};
+ return{requestId:requestId,status:String(request.Status||'PENDING_PAYMENT'),paymentId:String(request.PaymentID||''),amount:Number(request.Amount||0),failureReason:String(request.FailureReason||''),ledger:ledger};
 }
 
 function investmentRazorpayWebhook_(input){
