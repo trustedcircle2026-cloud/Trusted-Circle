@@ -22,5 +22,7 @@ export const coreApi={
  updateBusiness:(token,businessId,fields)=>coreRequest('coreUpdateBusiness',{token,businessId,...fields}),
  reviewApproval:(token,approvalId,decision,reason)=>coreRequest('coreReviewApproval',{token,approvalId,decision,reason}),
  markNotificationRead:(token,notificationId)=>coreRequest('coreMarkNotificationRead',{token,notificationId}),
- recordAudit:(token,actionName,entityType='CORE',entityId='',note='')=>coreRequest('coreRecordAudit',{token,actionName,entityType,entityId,note})
+ recordAudit:(token,actionName,entityType='CORE',entityId='',note='')=>coreRequest('coreRecordAudit',{token,actionName,entityType,entityId,note}),
+ investmentSummary:token=>coreRequest('investmentAdminSummary',{token}),
+ investmentInvestors:token=>coreRequest('investmentAdminInvestors',{token})
 }
