@@ -170,7 +170,7 @@ function investmentQuote_(input){
  var product=String(input.product||'').toUpperCase(),tenure=Number(input.tenure),amount=Number(input.amount),frequency=String(input.payout||'').toUpperCase();
  var rates={3:9,6:10,9:11,12:12},rate=rates[tenure],interval={MONTHLY:1,QUARTERLY:3,YEARLY:12}[frequency];
  if(product!=='FD'||!rate||!interval)throw new Error('Only Fixed Deposit is currently available.');
- if(!Number.isInteger(amount)||amount<1000||amount>5000||amount%1000!==0)throw new Error('FD amount must be between ₹1,000 and ₹5,000 in multiples of ₹1,000.');
+ if(amount!==5)throw new Error('The current Fixed Deposit amount is ₹5.');
  // The start date is system-generated (today); accept ISO date or ISO datetime
  // payloads and validate numeric calendar parts without browser locale parsing.
  var startText=String(input.startDate||'').trim();
@@ -197,7 +197,7 @@ function investmentCreatePaymentRequest_(input){
  var inv=investorSession_(input.token);
  if(String(inv.KYCStatus||'').toUpperCase()!=='VERIFIED')throw new Error('KYC must be verified before investment payment.');
  if(String(inv.Status||'').toUpperCase()!=='ACTIVE')throw new Error('Investor account is inactive.');
- var quote=investmentQuote_(input),buttonMap={1000:'pl_U3CGJEPZ8hyjJu',2000:'pl_U3E9UYnKxtPVtl',3000:'pl_UI9HeDdOVJdoYP',4000:'pl_UI9K2QZSmdYJ6k',5000:'pl_UIIGeKd8baypv0'};
+ var quote=investmentQuote_(input),buttonMap={5:'pl_U3C2KDYnDEMEL9'};
  if(!Object.prototype.hasOwnProperty.call(buttonMap,quote.amount))throw new Error('No configured Razorpay Payment Button exists for this amount.');
  var requestId=investId_('TCI_PAY'),now=investNow_();
  coreAppendObject_('InvestmentPayments',{RequestID:requestId,InvestorID:inv.InvestorID,ProductType:quote.product,TenureMonths:quote.tenure,PayoutFrequency:quote.payout,Amount:quote.amount,Currency:'INR',PaymentButtonID:buttonMap[quote.amount],PaymentID:'',EventID:'',Status:'PENDING_PAYMENT',InvestorEmail:investEmail_(inv.Email),InvestorMobile:String(inv.Mobile||''),StartDate:quote.startDate,MaturityDate:quote.maturityDate,RatePercent:quote.rate,CreatedAt:now,UpdatedAt:now,FailureReason:''});
