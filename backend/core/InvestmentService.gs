@@ -62,6 +62,11 @@ function investorRegister_(input){
  coreAppendAudit_(email,'INVESTOR_REGISTERED','INVESTOR',id,'SUCCESS',{kycStatus:'PENDING_REVIEW',agreementVersion:INVEST_CONFIG.AGREEMENT_VERSION});
  return{registered:true,investor:{investorId:id,fullName:name,email:email,kycStatus:'PENDING_REVIEW'},message:'Registration submitted. Your KYC is pending review.'};
 }
+function authorizeInvestmentServices_(){
+  // Run manually from the Apps Script editor once to grant Mail and Drive scopes.
+  var quota=MailApp.getRemainingDailyQuota();var folder=investKycFolder_();
+  return {authorized:true,remainingEmailQuota:quota,privateKycFolderId:folder.getId(),sharing:'PRIVATE'};
+}
 function investKycFolder_(){
  var props=PropertiesService.getScriptProperties(),id=props.getProperty('INVESTOR_KYC_FOLDER_ID');
  if(id){try{return DriveApp.getFolderById(id);}catch(e){throw new Error('Configured KYC folder is unavailable. Check INVESTOR_KYC_FOLDER_ID.');}}
