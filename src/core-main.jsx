@@ -105,7 +105,7 @@ function CoreApp(){
     {notice&&<div className="core-notice">{notice}<button onClick={()=>setNotice('')}>Dismiss</button></div>}
     {active==='Command Centre'&&<CommandCentre metrics={metrics} businesses={businesses} integrations={integrations} dashboard={dashboard} choose={choose} setSelectedBusiness={setSelectedBusiness} />}
     {active==='Insurance Portals'&&<InsurancePortalsPage />}
-    {active==='Business Management'&&<BusinessPage businesses={businesses} integrations={integrations} query={query} setQuery={setQuery} loading={registryLoading} error={registryError} onSelect={setSelectedBusiness} selected={selectedBusiness} token={token} />}
+    {active==='Business Management'&&<BusinessPage businesses={businesses} integrations={integrations} query={query} setQuery={setQuery} loading={registryLoading} error={registryError} onSelect={setSelectedBusiness} selected={selectedBusiness} token={token} onConnectorVerified={()=>loadDashboard(token)} />}
     {active==='Finance & Treasury'&&<FinancePage rows={registry} loading={registryLoading} error={registryError} />}
     {active==='People & Access'&&<PeoplePage user={user} />}
     {active==='Operations'&&<OperationsPage dashboard={dashboard} />}
@@ -167,7 +167,7 @@ function CommandCentre({metrics,businesses,integrations,dashboard,choose,setSele
   <div className="core-dashboard-quick-actions"><span>QUICK ACCESS</span><button onClick={()=>choose('Business Management')}>Business register</button><button onClick={()=>choose('Finance & Treasury')}>Finance overview</button><button onClick={()=>choose('Approval Centre')}>Approval centre</button><button onClick={()=>choose('Integrations & Health')}>System health</button><button onClick={()=>choose('Risk & Compliance')}>Audit & compliance</button></div>
  </>}
 
-function BusinessPage({businesses,integrations,query,setQuery,loading,error,onSelect,selected,token}){
+function BusinessPage({businesses,integrations,query,setQuery,loading,error,onSelect,selected,token,onConnectorVerified}){
  const [shopping,setShopping]=useState(null),[shoppingLoading,setShoppingLoading]=useState(false),[shoppingError,setShoppingError]=useState('');
  const [investment,setInvestment]=useState(null),[investmentInvestors,setInvestmentInvestors]=useState([]),[investmentLoading,setInvestmentLoading]=useState(false),[investmentError,setInvestmentError]=useState('');
  const filtered=businesses.filter(b=>(b.BusinessName+' '+b.BusinessID+' '+b.BusinessType).toLowerCase().includes(query.toLowerCase()));
@@ -182,7 +182,7 @@ function BusinessPage({businesses,integrations,query,setQuery,loading,error,onSe
    coreApi.shoppingSnapshot(token).then(data=>{if(!cancelled)setShopping(data)}).catch(e=>{if(!cancelled)setShoppingError(e.message||'Shopping connector could not be reached.')}).finally(()=>{if(!cancelled)setShoppingLoading(false)});
   }else if(current.BusinessID==='INVESTMENT'){
    setInvestmentLoading(true);
-   Promise.all([coreApi.investmentSummary(token),coreApi.investmentInvestors(token)]).then(([summary,result])=>{if(!cancelled){setInvestment(summary);setInvestmentInvestors(result.investors||[])}}).catch(e=>{if(!cancelled)setInvestmentError(e.message||'Investor service is unavailable. Confirm Core Apps Script deployment and permissions.')}).finally(()=>{if(!cancelled)setInvestmentLoading(false)});
+   Promise.all([coreApi.investmentSummary(token),coreApi.investmentInvestors(token)]).then(async([summary,result])=>{if(!cancelled){setInvestment(summary);setInvestmentInvestors(result.investors||[]);try{await onConnectorVerified?.()}catch(e){console.warn('Investment connector health refresh failed:',e)}}}).catch(e=>{if(!cancelled)setInvestmentError(e.message||'Investor service is unavailable. Confirm Core Apps Script deployment and permissions.')}).finally(()=>{if(!cancelled)setInvestmentLoading(false)});
   }
   return()=>{cancelled=true}
  },[current?.BusinessID,token]);
