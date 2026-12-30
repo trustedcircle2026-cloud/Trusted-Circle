@@ -164,3 +164,40 @@ td{border-bottom-color:#edf1f5}
 @keyframes ip-spin{to{transform:rotate(360deg)}}@keyframes ip-counter-spin{to{transform:rotate(-360deg)}}
 .ip-loading-card b{font-size:12px}.ip-loading-card span{font-size:9px;color:#718096}
 @media(max-width:650px){.ip-bank-nav{justify-content:flex-start;gap:22px;overflow-x:auto}.ip-bank-nav button{font-size:10px}.ip-home-actions{align-items:flex-start;flex-direction:column}.ip-home-actions .ip-primary{width:100%}.ip-review-modal{padding:18px}.ip-review-grid{grid-template-columns:1fr 1fr}.ip-profile-grid{grid-template-columns:1fr}}
+
+
+/* Banking dashboard composition inspired by mainstream Indian net-banking layouts.
+   Trusted Circle keeps its own identity and does not imitate another bank's branding. */
+.ip-dashboard{max-width:none;width:100%;padding:0 0 42px;background:#f4f6f9}
+.ip-dashboard .ip-bank-header{background:#103768;color:#fff;padding:0 max(24px,calc((100% - 990px)/2));box-shadow:0 2px 8px #0a254522}
+.ip-dashboard .ip-bank-top{height:62px;border:0;gap:28px}
+.ip-dashboard .ip-bank-brand{min-width:178px}
+.ip-dashboard .ip-bank-search{max-width:390px;height:38px}
+.ip-dashboard .ip-bank-nav{height:49px;justify-content:space-between;gap:22px;border-top:1px solid #ffffff20}
+.ip-dashboard .ip-heading{max-width:990px;margin:0 auto;padding:25px 0 24px}
+.ip-dashboard .ip-heading h1{font-size:25px;letter-spacing:-.025em}
+.ip-dashboard .ip-page-stage{max-width:990px;margin:0 auto}
+.ip-dashboard .ip-status,.ip-dashboard .ip-home-summary,.ip-dashboard .ip-panel,.ip-dashboard .ip-stats,.ip-dashboard .ip-foot{max-width:990px;margin-left:auto;margin-right:auto}
+.ip-dashboard .ip-status{margin-top:0;margin-bottom:13px;padding:13px 16px;border-radius:5px}
+.ip-home-summary{background:#fff;border:1px solid #e4e9f0;border-radius:8px;padding:18px 20px;box-shadow:0 2px 7px #183b6108}
+.ip-summary-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ip-summary-heading h2{font-size:17px;margin:5px 0 0;color:#17365d}
+.ip-eye-toggle{display:flex;align-items:center;gap:8px;border:1px solid #cbd7e6;border-radius:20px;padding:7px 12px;background:#fff;color:#19477d;font-size:10px;font-weight:750;cursor:pointer}
+.material-eye{font-size:18px;line-height:1}
+.ip-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ip-summary-grid article{min-width:0;padding:14px 15px;background:#f7f9fc;border:1px solid #e6ebf2;border-radius:6px}
+.ip-summary-grid article small{display:block;font-size:9px;letter-spacing:.055em;font-weight:800;color:#63758c}
+.ip-summary-grid article strong{display:block;margin:9px 0 5px;font-size:22px;letter-spacing:-.035em;color:#153e72;overflow-wrap:anywhere}
+.ip-summary-grid article>span{display:block;font-size:9px;color:#8190a1;line-height:1.45}
+.ip-summary-grid .ip-summary-main{background:#eaf0ff;border-color:#d7e2ff}
+.ip-summary-actions{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}
+.ip-summary-actions button{border:0;border-radius:4px;background:#2149c5;color:#fff;padding:9px 13px;font-size:9px;font-weight:800;cursor:pointer}
+.ip-summary-actions button.secondary{background:#fff;color:#2149c5;border:1px solid #c6d4f7}
+.ip-summary-estimate label{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:9px;color:#5d7088;font-weight:700}
+.ip-summary-estimate select{min-width:0;flex:1;border:1px solid #cbd7e6;border-radius:4px;padding:7px;background:#fff;color:#24476d;font-size:10px}
+.ip-summary-note{font-size:9px;line-height:1.55;color:#718096;margin:13px 2px 0}
+.ip-dashboard .ip-home-actions,.ip-dashboard .ip-panel{margin-top:13px;margin-bottom:0}
+.ip-dashboard .ip-home-actions{padding:18px 20px}
+.ip-dashboard .ip-foot{padding:0 2px;margin-top:16px}
+@media(max-width:1050px){.ip-dashboard .ip-bank-header{padding:0 18px}.ip-dashboard .ip-heading,.ip-dashboard .ip-page-stage{margin-left:18px;margin-right:18px}.ip-dashboard .ip-status,.ip-dashboard .ip-home-summary,.ip-dashboard .ip-panel,.ip-dashboard .ip-stats,.ip-dashboard .ip-foot{max-width:none}}
+@media(max-width:650px){.ip-dashboard .ip-bank-top{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 0}.ip-dashboard .ip-bank-search{order:3;flex-basis:100%;max-width:none}.ip-dashboard .ip-bank-nav{height:46px;justify-content:flex-start}.ip-dashboard .ip-heading{padding:20px 0}.ip-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ip-summary-grid article strong{font-size:18px}.ip-home-summary{padding:14px}.ip-summary-heading{align-items:flex-start;gap:10px}.ip-eye-toggle{white-space:nowrap}}
