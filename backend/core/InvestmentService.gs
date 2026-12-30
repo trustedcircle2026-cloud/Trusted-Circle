@@ -148,10 +148,17 @@ function investmentQuote_(input){
  var rates={3:9,6:10,9:11,12:12},rate=rates[tenure],interval={MONTHLY:1,QUARTERLY:3,YEARLY:12}[frequency];
  if(['FD','RD'].indexOf(product)<0||!rate||!interval)throw new Error('Invalid investment product, tenure or payout frequency.');
  if(!Number.isInteger(amount)||amount<1000||amount>10000||amount%1000!==0)throw new Error('Amount must be ₹1,000 to ₹10,000 in multiples of ₹1,000.');
- var startText=String(input.startDate||'').trim();if(!startText){var now= new Date();startText=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2);}
- var dateParts=startText.split('-');if(dateParts.length!==3||dateParts[0].length!==4||dateParts[1].length!==2||dateParts[2].length!==2)throw new Error('Unable to determine today’s investment start date. Please refresh and try again.');
- var parts=dateParts.map(Number),start=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));
- if(start.getUTCFullYear()!==parts[0]||start.getUTCMonth()!==parts[1]-1||start.getUTCDate()!==parts[2])throw new Error('Enter a valid investment start date.');
+ // The start date is system-generated (today); accept ISO date or ISO datetime
+ // payloads and validate numeric calendar parts without browser locale parsing.
+ var startText=String(input.startDate||'').trim();
+ if(!startText){var now= new Date();startText=Utilities.formatDate(now,Session.getScriptTimeZone(),'yyyy-MM-dd');}
+ var match=startText.match(/^(\\d{4})-(\\d{2})-(\\d{2})(?:T.*)?$/);
+ if(!match)throw new Error('Unable to determine today’s investment start date. Please refresh and try again.');
+ var year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
+ if(year<2000||year>2100||month<1||month>12||day<1||day>31)throw new Error('Unable to determine today’s investment start date. Please refresh and try again.');
+ var start=new Date(year,month-1,day);
+ if(start.getFullYear()!==year||start.getMonth()!==month-1||start.getDate()!==day)throw new Error('Unable to determine today’s investment start date. Please refresh and try again.');
+ startText=Utilities.formatDate(start,Session.getScriptTimeZone(),'yyyy-MM-dd');
  function dateText(d){return d.toISOString().slice(0,10);}
  var maturity=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+tenure,25)),dates=[],step=interval;
  while(step<tenure){dates.push(dateText(new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+step,25))));step+=interval;}
