@@ -65,3 +65,19 @@
 .tc-bank-admin footer{max-width:1230px;margin:24px auto 0;border-top:1px solid #dce4ed;padding-top:14px;color:#718197;font-size:9px}
 @media(max-width:900px){.tc-admin-bank-head{flex-wrap:wrap;gap:12px;padding:12px 16px}.tc-admin-brand{min-width:190px}.tc-admin-search{order:3;max-width:none;flex-basis:100%}.tc-admin-nav{justify-content:flex-start;overflow:auto;gap:25px}.tc-admin-nav button{white-space:nowrap}.tc-admin-hero{padding:24px 18px}.tc-bank-admin>.tc-invest-metrics,.tc-bank-admin>.tc-invest-panel{margin-left:14px;margin-right:14px}.tc-admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-bank-admin footer{margin-left:14px;margin-right:14px}}
 @media(max-width:600px){.tc-admin-head-actions>span{display:none}.tc-admin-overview{grid-template-columns:1fr}.tc-admin-overview>div+div{border-left:0;border-top:1px solid #e6ebf2;padding:15px 0 0}.tc-admin-control-list article{flex-direction:column}.tc-admin-control-list article span{text-align:left}.tc-admin-detail-grid{grid-template-columns:1fr 1fr}.tc-admin-account-actions{align-items:flex-start;flex-direction:column}.tc-admin-metrics article strong{font-size:19px}}
+
+
+/* Trusted Circle Invest admin - rounded cards, controlled shadows and responsive fit */
+.tc-invest-shell{max-width:1240px;padding:24px clamp(16px,3vw,34px) 55px}
+.tc-invest-top,.tc-invest-toolbar,.tc-invest-metrics article,.tc-invest-panel,.tc-admin-panel,.tc-admin-metric,.tc-admin-detail,.tc-admin-table-wrap,.tc-invest-modal,.tc-invest-dialog{border-radius:14px}
+.tc-invest-metrics article,.tc-invest-panel,.tc-admin-panel,.tc-admin-metric,.tc-admin-detail,.tc-admin-table-wrap{box-shadow:0 7px 24px rgba(17,48,83,.075),0 1px 3px rgba(17,48,83,.045)}
+.tc-invest-hero{border-radius:18px;box-shadow:0 12px 28px rgba(10,39,75,.16)}
+.tc-invest-shell button,.tc-invest-shell input,.tc-invest-shell select,.tc-invest-shell textarea,.tc-invest-shell a.tc-invest-back,.tc-invest-shell .tc-invest-back{border-radius:10px}
+.tc-invest-shell table{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:10px}
+.tc-invest-shell .tc-invest-panel,.tc-invest-shell .tc-admin-panel{min-width:0;overflow:hidden}
+.tc-invest-shell .tc-invest-metrics{align-items:stretch}
+.tc-invest-shell .tc-invest-metrics article{min-width:0}
+.tc-invest-shell .tc-invest-panel{margin-top:15px}
+.tc-invest-shell .tc-invest-toolbar{gap:14px;flex-wrap:wrap}
+.tc-invest-shell .tc-invest-toolbar>button{margin-left:auto}
+@media(max-width:760px){.tc-invest-shell{padding:14px 12px 36px}.tc-invest-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-invest-hero{padding:23px 19px}.tc-invest-top{flex-wrap:wrap;padding-bottom:10px}}
