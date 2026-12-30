@@ -112,13 +112,35 @@ function investorEmailChangeVerify_(input){var inv=investorSession_(input.token)
 function investorLogout_(input){
  var hash=coreHash_(String(input.token||'')),rows=coreReadRows_('InvestorSessions');for(var i=rows.length-1;i>=0;i--)if(rows[i].TokenHash===hash&&rows[i].Status==='ACTIVE'){coreUpdateById_('InvestorSessions','SessionID',rows[i].SessionID,{Status:'REVOKED'});break;}return{loggedOut:true};
 }
+/**
+ * Record a healthy Investment connector only after an authenticated read of the
+ * investment database succeeds. This is a health check, not a payment status.
+ */
+function investmentMarkConnectorHealthy_(){
+ investSheetReady_();
+ var sheetName=CORE_CONFIG.SHEETS.INTEGRATIONS;
+ var sheet=coreSpreadsheet_().getSheetByName(sheetName);
+ if(!sheet)throw new Error('Core IntegrationRegistry is missing. Run setupCore() first.');
+ var now=investNow_(),id='INT_INVESTMENT';
+ var patch={BusinessID:'INVESTMENT',IntegrationName:'Trusted Circle Invest connector',AuthMode:'CORE_SESSION',Status:'HEALTHY',LastHealthCheckAt:now,LastError:'',UpdatedAt:now};
+ var existing=coreFindById_(sheetName,'IntegrationID',id);
+ if(existing)coreUpdateById_(sheetName,'IntegrationID',id,patch);
+ else coreAppendObject_(sheetName,Object.assign({IntegrationID:id,EndpointReference:'Trusted Circle Core Apps Script',CreatedAt:now},patch));
+ return{status:'HEALTHY',lastHealthCheckAt:now};
+}
+
 function investmentAdminSummary_(input){
- coreAuthenticate_(input.token);var investors=coreReadRows_('Investors'),ledger=coreReadRows_('InvestmentLedger'),pending=investors.filter(function(x){return x.KYCStatus!=='VERIFIED';}).length;
+ coreAuthenticate_(input.token);investSheetReady_();
+ var investors=coreReadRows_('Investors'),ledger=coreReadRows_('InvestmentLedger'),pending=investors.filter(function(x){return x.KYCStatus!=='VERIFIED';}).length;
  var invested=0,income=0,exits=0;ledger.forEach(function(x){if(x.Status!=='CONFIRMED')return;var a=Number(x.Amount||0);if(x.EntryType==='INVESTMENT')invested+=a;else if(x.EntryType==='INCOME')income+=a;else if(x.EntryType==='EXIT'||x.EntryType==='WITHDRAWAL')exits+=a;});
+ investmentMarkConnectorHealthy_();
  return{investorCount:investors.length,pendingKyc:pending,verifiedKyc:investors.length-pending,totalInvested:invested,totalIncome:income,totalExits:exits,ledgerEntries:ledger.length};
 }
 function investmentAdminInvestors_(input){
- coreAuthenticate_(input.token);return{investors:coreReadRows_('Investors').map(function(x){return{investorId:x.InvestorID,fullName:x.FullName,email:x.Email,mobile:x.Mobile,kycStatus:x.KYCStatus,status:x.Status,createdAt:x.CreatedAt,panLast4:x.PANLast4,aadhaarLast4:x.AadhaarLast4,photoFileId:x.PhotoFileId,panFileId:x.PANFileId,aadhaarFileId:x.AadhaarFileId};}).reverse()};
+ coreAuthenticate_(input.token);investSheetReady_();
+ var investors=coreReadRows_('Investors');
+ investmentMarkConnectorHealthy_();
+ return{investors:investors.map(function(x){return{investorId:x.InvestorID,fullName:x.FullName,email:x.Email,mobile:x.Mobile,kycStatus:x.KYCStatus,status:x.Status,createdAt:x.CreatedAt,panLast4:x.PANLast4,aadhaarLast4:x.AadhaarLast4,photoFileId:x.PhotoFileId,panFileId:x.PANFileId,aadhaarFileId:x.AadhaarFileId};}).reverse()};
 }
 
 function investmentAdminReviewKyc_(input){
