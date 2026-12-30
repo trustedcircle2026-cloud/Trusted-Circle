@@ -226,7 +226,7 @@ function investmentRazorpayWebhook_(input){
  if(!eventId||!paymentId)throw new Error('Webhook event ID and payment ID are required.');
  var lock=LockService.getScriptLock();lock.waitLock(20000);
  try{
-  if(coreReadRows_('InvestmentWebhookEvents').some(function(x){return String(x.EventID)===eventId;}))return{duplicate:true,credited:false};
+  if(coreReadRows_('InvestmentWebhookEvents').some(function(x){return String(x.EventID)===eventId&&String(x.ProcessingStatus)==='CREDITED';}))return{duplicate:true,credited:false};
   var status='REVIEW_REQUIRED',reason='',request=null;
   if(event!=='payment.captured'||String(p.status||'').toLowerCase()!=='captured')reason='Only captured payments can be credited.';
   else{
