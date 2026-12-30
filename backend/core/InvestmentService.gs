@@ -204,6 +204,20 @@ function investmentCreatePaymentRequest_(input){
 }
 
 /** Called by the dedicated Lambda only after Razorpay HMAC signature verification. */
+/** Investor-scoped payment status. Only the owning investor can read a request. */
+function investmentPaymentStatus_(input){
+ var inv=investorSession_(input.token),requestId=String(input.requestId||'');
+ if(!requestId)throw new Error('Payment request reference is required.');
+ var request=coreFindById_('InvestmentPayments','RequestID',requestId);
+ if(!request||String(request.InvestorID)!==String(inv.InvestorID))throw new Error('Payment request not found.');
+ var ledger=null;
+ if(String(request.Status)==='CONFIRMED'){
+  var rows=coreReadRows_('InvestmentLedger');
+  for(var i=rows.length-1;i>=0;i--)if(String(rows[i].InvestorID)===String(inv.InvestorID)&&String(rows[i].Reference)===String(request.PaymentID)&&String(rows[i].Status)==='CONFIRMED'){ledger={ledgerId:rows[i].LedgerID,reference:rows[i].Reference,amount:Number(rows[i].Amount||0),effectiveAt:rows[i].EffectiveAt||rows[i].CreatedAt};break;}
+ }
+ return{requestId:requestId,status:String(request.Status||'PENDING_PAYMENT'),paymentId:String(request.PaymentID||''),amount:Number(request.Amount||0),ledger:ledger};
+}
+
 function investmentRazorpayWebhook_(input){
  var expected=PropertiesService.getScriptProperties().getProperty('INVESTMENT_RAZORPAY_INTERNAL_SECRET');
  if(!expected||String(input.webhookSecret||'')!==expected)throw new Error('Invalid Investment webhook authorization.');
