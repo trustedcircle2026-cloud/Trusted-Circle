@@ -62,3 +62,49 @@ td{border-bottom-color:#edf1f5}
 .ip-foot{color:#718096}
 @media(max-width:800px){.ip-planner-grid{grid-template-columns:1fr}.ip-plan-controls{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.ip-shell{padding:12px}.ip-auth-card{padding:17px}.ip-section-head{flex-direction:column}.ip-secure-tag{white-space:normal}.ip-nav{display:none}.ip-plan-controls{grid-template-columns:1fr}.ip-estimate>strong{font-size:28px}}
+
+
+/* HDFC-style banking shell: deep navy masthead, clean white deposit workspace */
+.ip-dashboard{max-width:none;padding:0 0 42px;background:#f5f7fb}
+.ip-dashboard>.ip-heading,.ip-dashboard>.ip-status,.ip-dashboard>.ip-stats,.ip-dashboard>#investment-planner,.ip-dashboard>#investor-ledger,.ip-dashboard>.ip-foot{max-width:1230px;margin-left:auto;margin-right:auto}
+.ip-bank-header{background:linear-gradient(105deg,#071b3e,#12396b);color:#fff;box-shadow:0 2px 8px #061a3425}
+.ip-bank-top{max-width:1230px;margin:auto;min-height:76px;display:flex;align-items:center;gap:30px;padding:10px 20px}
+.ip-bank-brand{display:flex;align-items:center;gap:10px;min-width:220px;text-decoration:none;color:#fff;font-size:14px;font-weight:800;letter-spacing:.025em}
+.ip-brand-mark{display:grid;place-items:center;width:35px;height:35px;border:2px solid #fff;border-radius:50%;font-size:12px;color:#fff}
+.ip-bank-brand small{display:block;font-size:8px;letter-spacing:.2em;color:#ffb6c3;margin-top:4px}
+.ip-bank-search{height:43px;display:flex;align-items:center;gap:10px;flex:1;max-width:500px;background:#fff;border-radius:7px;padding:0 14px;color:#42546a}
+.ip-bank-search>span{font-size:25px;line-height:1}
+.ip-bank-search input{width:100%;border:0;outline:0;background:transparent;color:#20334a;font-size:12px}
+.ip-bank-tools{display:flex;align-items:center;gap:19px;margin-left:auto}
+.ip-bank-tools a{font-size:11px;color:#dce7f5;text-decoration:none;white-space:nowrap}
+.ip-tool-dot{font-size:10px;color:#b8c9dc}
+.ip-bank-tools button{border:1px solid #8ba2bd;background:transparent;color:#fff;border-radius:20px;padding:9px 15px;font-size:10px;font-weight:700;cursor:pointer}
+.ip-bank-nav{height:53px;display:flex;justify-content:center;align-items:stretch;gap:clamp(20px,4vw,62px);border-top:1px solid #ffffff18;border-bottom:1px solid #ffffff25;padding:0 20px}
+.ip-bank-nav a{position:relative;display:flex;align-items:center;color:#e5edf7;text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap}
+.ip-bank-nav a.active:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff;border-radius:3px 3px 0 0}
+.ip-dashboard>.ip-heading{max-width:none;padding:27px max(32px,calc((100vw - 1230px)/2)) 25px;margin:0;background:radial-gradient(circle at 88% 10%,#1c5289 0,transparent 35%),linear-gradient(110deg,#0b234a,#123b70);color:#fff}
+.ip-dashboard>.ip-heading>span{color:#c8d9ed}
+.ip-dashboard>.ip-heading h1{color:#fff;font-size:29px}
+.ip-dashboard>.ip-heading p{color:#d6e1ef}
+.ip-dashboard>.ip-status{margin-top:20px;margin-bottom:14px;background:#fff;padding:14px 18px}
+.ip-dashboard>.ip-stats{margin-top:14px;margin-bottom:15px}
+.ip-dashboard .ip-stats article{padding:17px 18px;background:#fff;border-top:3px solid #244fbd}
+.ip-dashboard .ip-stats article strong{font-size:22px}
+.ip-dashboard .ip-planner{margin-top:0;padding:23px 25px;background:#fff}
+.ip-dashboard .ip-planner-grid{grid-template-columns:1.05fr .95fr;gap:22px}
+.ip-dashboard .ip-plan-controls{align-content:start}
+.ip-dashboard .ip-plan-controls label{font-size:11px}
+.ip-dashboard .ip-plan-controls select{font-size:12px;padding:13px}
+.ip-dashboard .ip-estimate{background:#f0f4ff;color:#152c50;border:1px solid #dbe4fa}
+.ip-dashboard .ip-estimate .ip-kicker{color:#244fbd}
+.ip-dashboard .ip-estimate>strong{color:#143a83;font-size:34px}
+.ip-dashboard .ip-estimate>small{color:#64748b}
+.ip-dashboard .ip-estimate-row{border-bottom:1px solid #dce5f3;color:#52647c;font-size:11px}
+.ip-dashboard .ip-estimate-row b{color:#173c80}
+.ip-dashboard .ip-estimate-total{color:#1b355c}
+.ip-dashboard .ip-estimate-total b{color:#123b85}
+.ip-dashboard .ip-estimate .ip-primary{background:#2149c5;color:#fff;border-radius:5px}
+.ip-dashboard>#investor-ledger{margin-top:17px;padding:22px 25px}
+.ip-dashboard>.ip-foot{padding:0 2px}
+@media(max-width:900px){.ip-bank-top{gap:14px}.ip-bank-brand{min-width:175px}.ip-bank-tools a{display:none}.ip-bank-nav{gap:24px;overflow:auto;justify-content:flex-start}.ip-dashboard .ip-planner-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.ip-bank-top{flex-wrap:wrap;padding:12px 14px;gap:10px}.ip-bank-brand{min-width:0;flex:1}.ip-bank-search{order:3;max-width:none;flex-basis:100%;height:39px}.ip-bank-tools{margin-left:0}.ip-bank-nav{height:46px;gap:22px;padding:0 14px}.ip-bank-nav a{font-size:10px}.ip-dashboard>.ip-heading{padding:22px 16px}.ip-dashboard>.ip-heading h1{font-size:23px}.ip-dashboard>.ip-status,.ip-dashboard>.ip-stats,.ip-dashboard>#investment-planner,.ip-dashboard>#investor-ledger,.ip-dashboard>.ip-foot{margin-left:12px;margin-right:12px}.ip-dashboard .ip-planner{padding:16px}.ip-dashboard>#investor-ledger{padding:16px}}
