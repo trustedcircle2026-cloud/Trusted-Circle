@@ -124,3 +124,43 @@ td{border-bottom-color:#edf1f5}
 .ip-plan-controls input[type=number][aria-invalid=true]{border-color:#c62828}
 .ip-plan-controls .ip-amount-error{display:block;margin-top:6px;color:#c62828;font-size:10px;font-weight:700;line-height:1.45}
 .ip-plan-controls .ip-amount-hint{display:block;margin-top:6px;color:#68798b;font-size:9px;line-height:1.45}
+
+
+/* Multi-page investor banking workspace, transitions, review dialog and branded loader */
+.ip-bank-nav button{position:relative;display:flex;align-items:center;border:0;background:transparent;color:#e5edf7;font:inherit;font-size:12px;font-weight:650;white-space:nowrap;padding:0 3px;cursor:pointer}
+.ip-bank-nav button.active:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff;border-radius:3px 3px 0 0}
+.ip-bank-tools button{border:1px solid #8ba2bd;background:transparent;color:#fff;border-radius:20px;padding:9px 15px;font-size:10px;font-weight:700;cursor:pointer}
+.ip-page-stage{animation:ip-page-in .32s ease both;min-height:260px}
+@keyframes ip-page-in{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+.ip-home-actions{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:15px 0}
+.ip-home-actions p,.ip-product-terms p{font-size:10px;color:#718096;line-height:1.65}
+.ip-home-actions .ip-primary{width:auto;min-width:170px;margin:0;background:#2149c5;border-radius:4px}
+.ip-outline{border:1px solid #cbd7e5;background:#fff;color:#19477d;border-radius:4px;padding:9px 12px;font-size:9px;font-weight:750;cursor:pointer}
+.ip-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0}
+.ip-profile-grid span{padding:13px;background:#f3f6fa;border-radius:5px;font-size:9px;color:#718096}
+.ip-profile-grid b{display:block;color:#193a60;font-size:11px;margin-top:5px;overflow-wrap:anywhere}
+.ip-support-links{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.ip-support-links button{border:1px solid #cbd7e5;background:#fff;color:#19477d;border-radius:4px;padding:10px 13px;font-size:9px;font-weight:750;cursor:pointer}
+.ip-modal-backdrop{position:fixed;inset:0;z-index:500;background:#061a32a8;display:grid;place-items:center;padding:18px;backdrop-filter:blur(3px)}
+.ip-review-modal{width:min(650px,100%);max-height:90vh;overflow:auto;position:relative;background:#fff;border-radius:8px;padding:26px;box-shadow:0 24px 80px #0005;animation:ip-modal-in .22s ease both}
+@keyframes ip-modal-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.ip-modal-close{float:right;border:1px solid #d7e0ea;background:#fff;color:#23486d;border-radius:4px;padding:8px 11px;font-size:9px;font-weight:700;cursor:pointer}
+.ip-review-modal h2{color:#153a67;font-size:20px;margin:10px 0 17px}
+.ip-review-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ip-review-grid span{padding:11px;background:#f2f5fa;border-radius:4px;font-size:8px;color:#718096}
+.ip-review-grid b{display:block;color:#173d6c;font-size:11px;margin-top:5px}
+.ip-terms-copy{margin-top:16px;padding:14px;background:#f8f9fb;border:1px solid #e1e7ef;border-radius:5px}
+.ip-terms-copy>b{font-size:10px;color:#1b3e68}
+.ip-terms-copy p{font-size:9px;line-height:1.7;color:#64748b}
+.ip-terms-copy label{display:flex;align-items:flex-start;gap:8px;font-size:9px;line-height:1.5;font-weight:750;color:#203e60}
+.ip-terms-copy input{margin:1px 0 0;accent-color:#2149c5}
+.ip-review-modal>.ip-primary{background:#2149c5;border-radius:4px}
+.ip-payment-hold{margin-top:14px;padding:13px;background:#fff5e9;border-left:3px solid #d28b2d;color:#74501d}
+.ip-payment-hold b{font-size:10px}.ip-payment-hold p{font-size:9px;line-height:1.6}
+.ip-loading-overlay{position:fixed;inset:0;z-index:800;background:#061a32bd;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.ip-loading-card{display:flex;flex-direction:column;align-items:center;gap:9px;padding:27px 34px;background:#fff;border-radius:12px;box-shadow:0 20px 70px #0004;color:#173b66}
+.ip-logo-spinner{width:78px;height:78px;border:4px solid #e4ebf5;border-top-color:#c8102e;border-right-color:#1d5790;border-radius:50%;display:grid;place-items:center;animation:ip-spin 1.1s linear infinite}
+.ip-logo-spinner img{width:48px;height:48px;object-fit:contain;border-radius:50%;animation:ip-counter-spin 1.1s linear infinite}
+@keyframes ip-spin{to{transform:rotate(360deg)}}@keyframes ip-counter-spin{to{transform:rotate(-360deg)}}
+.ip-loading-card b{font-size:12px}.ip-loading-card span{font-size:9px;color:#718096}
+@media(max-width:650px){.ip-bank-nav{justify-content:flex-start;gap:22px;overflow-x:auto}.ip-bank-nav button{font-size:10px}.ip-home-actions{align-items:flex-start;flex-direction:column}.ip-home-actions .ip-primary{width:100%}.ip-review-modal{padding:18px}.ip-review-grid{grid-template-columns:1fr 1fr}.ip-profile-grid{grid-template-columns:1fr}}
