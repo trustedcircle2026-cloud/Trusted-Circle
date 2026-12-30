@@ -1,18 +1,24 @@
-import React from 'react'
+import React,{useEffect,useState} from 'react'
 import ReactDOM from 'react-dom/client'
+import {coreApi} from './core/core-api'
 import './investment-core.css'
-
+const TOKEN_KEY='tc_core_session'
 function InvestmentCore(){
- return <main className="tc-invest-shell">
-  <header className="tc-invest-top"><a href="../Core.html">Trusted Circle <small>CORE</small></a><span>INVESTMENT BUSINESS</span><a className="tc-invest-back" href="../Core.html">Back to Core</a></header>
-  <section className="tc-invest-hero"><span>NEW BUSINESS SEGMENT</span><h1>Trusted Circle Invest</h1><p>Investor onboarding, investment servicing and transparent portfolio administration.</p><b>BUSINESS REGISTERED · PRODUCT DESIGN IN PROGRESS</b></section>
-  <section className="tc-invest-grid">
-   <article><small>01 / ONBOARDING</small><h2>Investor registration & KYC</h2><p>Investor profile, verified email, identity documents, bank and UPI details, document consent and digitally signed agreement.</p></article>
-   <article><small>02 / INVESTMENT LEDGER</small><h2>Investment lifecycle</h2><p>Record deposits, confirmed investments, income allocations, withdrawals, exits and a complete investor-wise ledger.</p></article>
-   <article><small>03 / PAYMENTS</small><h2>Payment reconciliation</h2><p>Plan Razorpay order creation, webhook signature verification, idempotent payment confirmation and reconciliation with the existing payment infrastructure.</p></article>
-   <article><small>04 / INVESTOR PORTAL</small><h2>Private investor access</h2><p>Separate email OTP sign-in, investor dashboard, statements, transaction history and investment requests.</p></article>
-  </section>
-  <footer>Core database and Apps Script are the planned system of record. No investor transactions are enabled in this setup page.</footer>
+ const [token,setToken]=useState(localStorage.getItem(TOKEN_KEY)||''),[summary,setSummary]=useState(null),[investors,setInvestors]=useState([]),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[query,setQuery]=useState('');
+ async function load(){if(!token){setError('Sign in to Trusted Circle Core first.');return}setBusy(true);setError('');try{const [s,i]=await Promise.all([coreApi.investmentSummary(token),coreApi.investmentInvestors(token)]);setSummary(s);setInvestors(i.investors||[])}catch(e){setError(e.message)}finally{setBusy(false)}}
+ useEffect(()=>{load()},[]);
+ async function review(row,decision){const note=window.prompt('Enter KYC review note (required for audit):');if(note===null)return;if(!note.trim()){setError('A review note is required.');return}setBusy(true);try{await coreApi.investmentReviewKyc(token,row.investorId,decision,note);setNotice('KYC status updated: '+decision);setSelected(null);await load()}catch(e){setError(e.message)}finally{setBusy(false)}}
+ const filtered=investors.filter(x=>(x.fullName+' '+x.email+' '+x.mobile).toLowerCase().includes(query.toLowerCase()));
+ return <main className="tc-invest-shell"><header className="tc-invest-top"><a href="../Core.html">Trusted Circle <small>CORE</small></a><span>INVESTMENT BUSINESS</span><a className="tc-invest-back" href="../Investor.html">Investor portal</a><a className="tc-invest-back" href="../Core.html">Back to Core</a></header>
+ <section className="tc-invest-hero"><span>BUSINESS MANAGEMENT</span><h1>Trusted Circle Invest</h1><p>Investor onboarding, KYC administration and investment ledger oversight.</p><b>CORE DATABASE CONNECTED · PAYMENT COLLECTION NOT ENABLED</b></section>
+ {error&&<div className="tc-invest-alert">{error}</div>}{notice&&<div className="tc-invest-notice">{notice}</div>}
+ <div className="tc-invest-toolbar"><div><strong>Investment operations</strong><small>Live records from the Core Apps Script database</small></div><button onClick={load} disabled={busy}>{busy?'Refreshing…':'Refresh data'}</button></div>
+ {summary?<section className="tc-invest-metrics">{[['TOTAL INVESTORS',summary.investorCount],['KYC PENDING',summary.pendingKyc],['KYC VERIFIED',summary.verifiedKyc],['CONFIRMED INVESTMENT','₹'+Number(summary.totalInvested).toLocaleString('en-IN')],['CONFIRMED INCOME','₹'+Number(summary.totalIncome).toLocaleString('en-IN')],['EXITS / WITHDRAWALS','₹'+Number(summary.totalExits).toLocaleString('en-IN')]].map(x=><article key={x[0]}><small>{x[0]}</small><strong>{x[1]}</strong></article>)}</section>:<div className="tc-invest-empty">No dashboard data loaded. Sign in to Core and refresh.</div>}
+ <section className="tc-invest-panel"><div className="tc-invest-panel-head"><div><small>INVESTOR DIRECTORY</small><h2>Investor KYC records</h2></div><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search investor…"/></div>
+ {filtered.length?<div className="tc-invest-table-wrap"><table><thead><tr><th>Investor</th><th>Contact</th><th>KYC status</th><th>Registered</th><th>Action</th></tr></thead><tbody>{filtered.map(row=><tr key={row.investorId}><td><strong>{row.fullName}</strong><small>{row.investorId}</small></td><td>{row.email}<small>{row.mobile}</small></td><td><span className={'tc-invest-status '+row.kycStatus.toLowerCase()}>{row.kycStatus.replace(/_/g,' ')}</span></td><td>{row.createdAt?new Date(row.createdAt).toLocaleDateString('en-IN'):'—'}</td><td><button className="tc-invest-action" onClick={()=>setSelected(row)}>Review</button></td></tr>)}</tbody></table></div>:<p className="tc-invest-empty">No investor registrations found.</p>}
+ </section>
+ {selected&&<div className="tc-invest-modal-backdrop" onClick={()=>setSelected(null)}><section className="tc-invest-modal" onClick={e=>e.stopPropagation()}><button className="tc-invest-modal-close" onClick={()=>setSelected(null)}>Close</button><small>KYC REVIEW</small><h2>{selected.fullName}</h2><p>{selected.email} · {selected.mobile}</p><div className="tc-invest-doc-meta">PAN ending {selected.panLast4||'—'} · Aadhaar ending {selected.aadhaarLast4||'—'}</div><p>Documents are stored in the private KYC Drive folder. Open the Drive folder using the owner account to inspect uploaded files.</p><p>Current status: <b>{selected.kycStatus}</b></p><div className="tc-invest-review-actions"><button onClick={()=>review(selected,'VERIFIED')} disabled={busy}>Mark KYC verified</button><button onClick={()=>review(selected,'REJECTED')} disabled={busy}>Reject KYC</button><button onClick={()=>review(selected,'PENDING_REVIEW')} disabled={busy}>Keep pending</button></div></section></div>}
+ <footer>Investor registration and KYC review are active. Investment funding, income allocation and exit processing remain disabled until the investment terms and payment controls are approved.</footer>
  </main>
 }
 ReactDOM.createRoot(document.getElementById('root')).render(<InvestmentCore/>)
