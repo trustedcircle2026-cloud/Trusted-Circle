@@ -122,3 +122,14 @@ function investmentAdminReviewKyc_(input){
  coreAppendAudit_(owner.Email,'INVESTOR_KYC_'+decision,'INVESTOR',id,'SUCCESS',{note:note});
  return{investorId:id,kycStatus:decision};
 }
+
+
+function investmentAdminSetInvestorStatus_(input){
+ var owner=coreAuthenticate_(input.token),id=String(input.investorId||''),status=String(input.status||'').toUpperCase(),note=String(input.note||'').trim().slice(0,500);
+ if(['ACTIVE','INACTIVE'].indexOf(status)<0)throw new Error('Invalid investor account status.');
+ if(!note)throw new Error('An audit reason is required.');
+ var row=coreFindById_('Investors','InvestorID',id);if(!row)throw new Error('Investor not found.');
+ coreUpdateById_('Investors','InvestorID',id,{Status:status,UpdatedAt:investNow_()});
+ coreAppendAudit_(owner.Email,'INVESTOR_ACCOUNT_'+status,'INVESTOR',id,'SUCCESS',{note:note});
+ return{investorId:id,status:status};
+}
