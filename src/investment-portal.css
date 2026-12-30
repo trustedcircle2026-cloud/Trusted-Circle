@@ -211,3 +211,20 @@ td{border-bottom-color:#edf1f5}
 .ip-dashboard .ip-home-summary{overflow:hidden}
 .ip-dashboard .ip-panel{overflow:hidden}
 .ip-dashboard .ip-primary{box-shadow:0 5px 13px rgba(24,65,150,.16)}
+
+
+/* Full-width investor banking layout and extended welcome banner */
+.ip-shell.ip-dashboard.ip-multipage{width:100%;max-width:none;margin:0;padding:0 0 48px;min-height:100vh;overflow-x:hidden}
+.ip-bank-header{width:100%;position:relative;z-index:5}
+.ip-bank-top,.ip-bank-nav{max-width:1480px;width:100%;margin-left:auto;margin-right:auto;padding-left:clamp(20px,4vw,64px);padding-right:clamp(20px,4vw,64px)}
+.ip-bank-nav{display:flex;justify-content:flex-start;gap:clamp(34px,6vw,94px)}
+.ip-heading{width:100%;margin:0;padding:clamp(36px,4.5vw,66px) clamp(24px,6vw,92px) clamp(38px,5vw,70px);min-height:210px;color:#fff;background:linear-gradient(112deg,#071b3d 0%,#0b2b58 48%,#174f86 100%);position:relative;isolation:isolate;overflow:hidden}
+.ip-heading:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 82% 30%,rgba(77,157,220,.24),transparent 42%),linear-gradient(90deg,rgba(3,20,48,.18),transparent 68%)}
+.ip-heading:after{content:"";position:absolute;z-index:-1;width:520px;height:520px;right:-100px;top:-300px;border:1px solid rgba(255,255,255,.08);border-radius:50%;box-shadow:0 0 0 42px rgba(255,255,255,.025),0 0 0 86px rgba(255,255,255,.018)}
+.ip-heading>span{font-size:10px;letter-spacing:.17em;font-weight:800;color:#c8dcf5}
+.ip-heading h1{max-width:1480px;margin:13px auto 9px;font-size:clamp(30px,3vw,42px);line-height:1.15;letter-spacing:-.035em;color:#fff}
+.ip-heading p{max-width:1480px;margin:0 auto;color:#d3e1f2;font-size:14px;line-height:1.6}
+.ip-page-stage{width:100%;max-width:1480px;margin:0 auto;padding:24px clamp(20px,4vw,64px) 0}
+.ip-dashboard .ip-home-summary,.ip-dashboard .ip-status,.ip-dashboard .ip-panel{border-radius:14px;box-shadow:0 9px 28px rgba(10,39,75,.075),0 2px 5px rgba(10,39,75,.035)}
+@media(min-width:1500px){.ip-page-stage{max-width:1600px}.ip-heading{padding-left:max(6vw,calc((100vw - 1450px)/2));padding-right:max(6vw,calc((100vw - 1450px)/2))}.ip-heading h1,.ip-heading p{max-width:1450px}}
+@media(max-width:760px){.ip-shell.ip-dashboard.ip-multipage{padding-bottom:24px}.ip-bank-top{gap:12px;padding-left:15px;padding-right:15px}.ip-bank-nav{gap:25px;padding-left:15px;padding-right:15px;overflow-x:auto}.ip-heading{min-height:175px;padding:32px 18px 36px}.ip-heading h1,.ip-heading p{margin-left:0;margin-right:0}.ip-page-stage{padding:16px 12px 0}}
