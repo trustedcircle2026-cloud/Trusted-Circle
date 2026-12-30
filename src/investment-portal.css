@@ -481,3 +481,9 @@ td{border-bottom-color:#edf1f5}
 @keyframes ip-payment-success-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes ip-payment-check-pop{0%{opacity:0;transform:scale(.25) rotate(-25deg)}75%{transform:scale(1.12) rotate(5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @media(max-width:520px){.ip-review-modal.ip-payment-modal{padding:22px 17px;width:min(100%,390px)}}
+
+/* Investment product selector */
+.ip-plan-controls select.ip-product-select{appearance:none;min-height:46px;padding:12px 38px 12px 14px;border:1px solid #c8d5e3;border-radius:12px;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231d4d7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(25,55,90,.05);transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.ip-plan-controls select.ip-product-select:hover{border-color:#7fa3c5;box-shadow:0 5px 14px rgba(25,55,90,.09)}
+.ip-plan-controls select.ip-product-select:focus{outline:none;border-color:var(--ip-blue);box-shadow:0 0 0 4px rgba(23,75,126,.12)}
+.ip-plan-controls select.ip-product-select option:disabled{color:#929eaa}
