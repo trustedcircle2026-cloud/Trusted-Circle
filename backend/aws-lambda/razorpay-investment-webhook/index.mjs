@@ -80,6 +80,7 @@ export const handler = async (event) => {
       amount: Number(payment.amount || 0),
       currency: String(payment.currency || ""),
       status: String(payment.status || ""),
+      createdAt: Number(payment.created_at || 0),
       notes: payment.notes && typeof payment.notes === "object" ? payment.notes : {},
     },
   };
