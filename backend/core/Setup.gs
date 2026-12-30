@@ -48,7 +48,8 @@ function coreSeedBusinesses_() {
   // Register approved business workspaces without deleting existing records.
   var units = [
     ['SHOPPING','Shopping & Gift Vouchers','Commerce'],
-    ['INSURANCE','Insurance Business','Insurance']
+    ['INSURANCE','Insurance Business','Insurance'],
+    ['INVESTMENT','Trusted Circle Invest','Investment']
   ];
   units.forEach(function(unit) {
     if (!known[unit[0]]) coreAppendObject_(CORE_CONFIG.SHEETS.BUSINESSES, {
