@@ -167,3 +167,46 @@ function investmentQuote_(input){
  var contribution=product==='FD'?amount:amount*tenure,perCycle=product==='FD'?amount*rate*Math.min(interval,tenure)/1200:interest/dates.length;
  return{product:product,tenure:tenure,amount:amount,rate:rate,payout:frequency,startDate:startText,maturityDate:dateText(maturity),payoutDates:dates,estimatedInterest:Math.round(interest*100)/100,estimatedPayout:Math.round(perCycle*100)/100,totalContribution:contribution,indicativeTotal:Math.round((contribution+interest)*100)/100,calculationBasis:'Annual simple interest; indicative only'};
 }
+
+
+/** Creates a pending request. Payment Buttons must pass request ID in payment.notes.tc_investment_request_id. */
+function investmentCreatePaymentRequest_(input){
+ var inv=investorSession_(input.token);
+ if(String(inv.KYCStatus||'').toUpperCase()!=='VERIFIED')throw new Error('KYC must be verified before investment payment.');
+ if(String(inv.Status||'').toUpperCase()!=='ACTIVE')throw new Error('Investor account is inactive.');
+ var quote=investmentQuote_(input),buttonMap={1000:'pl_U3CGJEPZ8hyjJu',2000:'pl_U3E9UYnKxtPVtl',3000:'pl_UI9HeDdOVJdoYP',4000:'pl_UI9K2QZSmdYJ6k',5000:'pl_U3C2KDYnDEMEL9'};
+ var requestId=investId_('TCI_PAY'),now=investNow_();
+ coreAppendObject_('InvestmentPayments',{RequestID:requestId,InvestorID:inv.InvestorID,ProductType:quote.product,TenureMonths:quote.tenure,PayoutFrequency:quote.payout,Amount:quote.amount,Currency:'INR',PaymentButtonID:buttonMap[quote.amount],PaymentID:'',EventID:'',Status:'PENDING_PAYMENT',InvestorEmail:investEmail_(inv.Email),InvestorMobile:String(inv.Mobile||''),CreatedAt:now,UpdatedAt:now,FailureReason:''});
+ return{requestId:requestId,amount:quote.amount,currency:'INR',paymentButtonId:buttonMap[quote.amount],status:'PENDING_PAYMENT',requiredPaymentNote:{name:'tc_investment_request_id',value:requestId},message:'Pending payment created. Payment is not yet credited.'};
+}
+
+/** Called by the dedicated Lambda only after Razorpay HMAC signature verification. */
+function investmentRazorpayWebhook_(input){
+ var expected=PropertiesService.getScriptProperties().getProperty('INVESTMENT_RAZORPAY_INTERNAL_SECRET');
+ if(!expected||String(input.webhookSecret||'')!==expected)throw new Error('Invalid Investment webhook authorization.');
+ var p=input.payment||{},event=String(input.event||'').toLowerCase(),eventId=String(input.eventId||''),paymentId=String(p.id||''),requestId=String((p.notes||{}).tc_investment_request_id||'');
+ if(!eventId||!paymentId)throw new Error('Webhook event ID and payment ID are required.');
+ var lock=LockService.getScriptLock();lock.waitLock(20000);
+ try{
+  if(coreReadRows_('InvestmentWebhookEvents').some(function(x){return String(x.EventID)===eventId;}))return{duplicate:true,credited:false};
+  var status='REVIEW_REQUIRED',reason='',request=null;
+  if(event!=='payment.captured'||String(p.status||'').toLowerCase()!=='captured')reason='Only captured payments can be credited.';
+  else if(!requestId)reason='Missing tc_investment_request_id payment note.';
+  else{
+   request=coreFindById_('InvestmentPayments','RequestID',requestId);
+   if(!request)reason='Investment request not found.';
+   else if(request.Status!=='PENDING_PAYMENT')reason='Investment request is not pending.';
+   else if(Number(p.amount)!==Number(request.Amount)*100)reason='Captured amount does not match request.';
+   else if(String(p.currency||'').toUpperCase()!=='INR'||String(request.Currency)!=='INR')reason='Currency mismatch.';
+   else if(investEmail_(p.email)!==investEmail_(request.InvestorEmail))reason='Payer email does not match investor email.';
+   else if(coreReadRows_('InvestmentPayments').some(function(x){return String(x.PaymentID)===paymentId&&paymentId!=='';}))reason='Payment ID already used.';
+  }
+  if(!reason&&request){
+   var now=investNow_();
+   coreAppendObject_('InvestmentLedger',{LedgerID:investId_('TCI_LEDGER'),InvestorID:request.InvestorID,EntryType:'INVESTMENT',ProductType:request.ProductType,Amount:Number(request.Amount),Currency:'INR',Status:'CONFIRMED',Reference:paymentId,Description:request.ProductType+' investment · '+request.TenureMonths+' months · Razorpay verified',EffectiveAt:now,CreatedAt:now,CreatedBy:'RAZORPAY_WEBHOOK'});
+   coreUpdateById_('InvestmentPayments','RequestID',requestId,{PaymentID:paymentId,EventID:eventId,Status:'CONFIRMED',UpdatedAt:now});status='CREDITED';
+  }else if(request)coreUpdateById_('InvestmentPayments','RequestID',requestId,{PaymentID:paymentId,EventID:eventId,Status:'REVIEW_REQUIRED',FailureReason:reason,UpdatedAt:investNow_()});
+  coreAppendObject_('InvestmentWebhookEvents',{EventID:eventId,PaymentID:paymentId,EventName:event,RequestID:requestId,ProcessingStatus:status,PayloadJSON:JSON.stringify({amount:p.amount,currency:p.currency,status:p.status,email:p.email,contact:p.contact,notes:p.notes||{}}).slice(0,45000),CreatedAt:investNow_()});
+  return{credited:status==='CREDITED',status:status,reason:reason||'',requestId:requestId,paymentId:paymentId};
+ }finally{lock.releaseLock();}
+}
