@@ -52,7 +52,7 @@ Set these Lambda environment variables:
 | `CORE_APPS_SCRIPT_URL_V2` | Newly deployed Core Apps Script Web App URL |
 | `CORS_ORIGIN_V2` | `https://www.trustedcircle.shop` |
 
-Keep the API Key Secret and webhook secret only in AWS Lambda environment configuration / secret storage. Never place them in GitHub, frontend variables, screenshots, or browser code. The API Key ID is returned to the browser for Razorpay Checkout; it is not the API Key Secret.
+Keep the API Key Secret and webhook secret only in AWS Lambda environment configuration / secret storage. Never place them in GitHub, frontend variables, screenshots, or browser code. The API Key ID is returned to the browser for Razorpay Checkout; it is not the API Key Secret. V2 Checkout pre-fills the investor's registered email and mobile number. If either value is missing, Razorpay Checkout asks the investor to enter it before proceeding. The investor can review the details in Checkout; the captured payer email is checked against the registered investor email before ledger credit.
 
 ## New Razorpay webhook
 
