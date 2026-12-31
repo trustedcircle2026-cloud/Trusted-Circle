@@ -68,7 +68,7 @@ function InvestorWorkspace({data,token,busy,onLogout,onRefresh}){
  },[paymentRequest,data?.investor?.fullName,data?.investor?.email,data?.investor?.mobile]);
  async function checkInvestmentPayment(){
   if(!paymentRequest)return null;
-  const result=await call('investmentPaymentStatus',{token,requestId:paymentRequest.requestId});
+  const result=await call('investmentPaymentStatusV2',{token,requestId:paymentRequest.requestId});
   const status=String(result.status||'PENDING_PAYMENT').toUpperCase();
   setPaymentStatus(status);setPaymentFailure(String(result.failureReason||''));
   if(status==='CONFIRMED'){
