@@ -82,7 +82,12 @@ function InvestorWorkspace({data,token,busy,onLogout,onRefresh}){
   const checkout=new window.Razorpay({
    key:order.keyId,amount:order.amount,currency:order.currency,order_id:order.orderId,
    name:order.name||'Trusted Circle',description:order.description||'Fixed Deposit investment',
-   prefill:order.prefill||{},theme:{color:'#174a78'},
+   prefill:{
+    name:order.prefill?.name||data?.investor?.fullName||'',
+    email:order.prefill?.email||data?.investor?.email||'',
+    contact:order.prefill?.contact||data?.investor?.mobile||''
+   },
+   theme:{color:'#174a78'},
    handler:function(){watchInvestmentPayment(order.requestId)},
    modal:{ondismiss:function(){setPaymentStatus('PENDING_PAYMENT')}}
   });
