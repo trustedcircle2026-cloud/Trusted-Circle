@@ -84,6 +84,14 @@ async function createOrder(event) {
     requestId: created.requestId,
     orderId: order.id,
   });
+  const investorPrefill = created.prefill && typeof created.prefill === "object" ? created.prefill : {};
+  const prefill = {
+    name: String(investorPrefill.name || "").trim(),
+    email: String(investorPrefill.email || "").trim(),
+    contact: String(investorPrefill.contact || "").trim().replace(/[^0-9+]/g, ""),
+  };
+  // Razorpay Checkout displays its required email/mobile inputs when a value is absent.
+  // Never fabricate customer details; use the verified investor profile where available.
   return json(200, {
     ok: true,
     requestId: created.requestId,
@@ -93,7 +101,7 @@ async function createOrder(event) {
     keyId,
     name: "Trusted Circle",
     description: "Fixed Deposit investment",
-    prefill: created.prefill || {},
+    prefill,
   });
 }
 async function receiveWebhook(event) {
