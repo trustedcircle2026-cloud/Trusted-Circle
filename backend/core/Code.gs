@@ -26,6 +26,10 @@ function doPost(e) {
       case 'investmentCreatePaymentRequest': result=investmentCreatePaymentRequest_(input); break;
       case 'investmentPaymentStatus': result=investmentPaymentStatus_(input); break;
       case 'investmentRazorpayWebhook': result=investmentRazorpayWebhook_(input); break;
+      case 'investmentV2CreateRequest': result=investmentV2CreateRequest_(input); break;
+      case 'investmentV2AttachOrder': result=investmentV2AttachOrder_(input); break;
+      case 'investmentV2PaymentStatus': result=investmentV2PaymentStatus_(input); break;
+      case 'investmentV2RazorpayWebhook': result=investmentV2RazorpayWebhook_(input); break;
       case 'investorLogout': result=investorLogout_(input); break;
       case 'investmentAdminSummary': result=investmentAdminSummary_(input); break;
       case 'investmentAdminInvestors': result=investmentAdminInvestors_(input); break;
