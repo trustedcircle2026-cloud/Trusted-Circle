@@ -197,7 +197,7 @@ function investmentCreatePaymentRequest_(input){
  var inv=investorSession_(input.token);
  if(String(inv.KYCStatus||'').toUpperCase()!=='VERIFIED')throw new Error('KYC must be verified before investment payment.');
  if(String(inv.Status||'').toUpperCase()!=='ACTIVE')throw new Error('Investor account is inactive.');
- var quote=investmentQuote_(input),buttonMap={5:'pl_U3C2KDYnDEMEL9',1000:'pl_U3CGJEPZ8hyjJu',2000:'pl_U3E9UYnKxtPVtl',3000:'pl_UI9HeDdOVJdoYP',4000:'pl_UI9K2QZSmdYJ6k',5000:'pl_UIIGeKd8baypv0'};
+ var quote=investmentQuote_(input),buttonMap={5:'pl_UIU49BXHWhHAxb',1000:'pl_U3CGJEPZ8hyjJu',2000:'pl_U3E9UYnKxtPVtl',3000:'pl_UI9HeDdOVJdoYP',4000:'pl_UI9K2QZSmdYJ6k',5000:'pl_UIIGeKd8baypv0'};
  if(!Object.prototype.hasOwnProperty.call(buttonMap,quote.amount))throw new Error('No configured Razorpay Payment Button exists for this amount.');
  var requestId=investId_('TCI_PAY'),now=investNow_();
  coreAppendObject_('InvestmentPayments',{RequestID:requestId,InvestorID:inv.InvestorID,ProductType:quote.product,TenureMonths:quote.tenure,PayoutFrequency:quote.payout,Amount:quote.amount,Currency:'INR',PaymentButtonID:buttonMap[quote.amount],PaymentID:'',EventID:'',Status:'PENDING_PAYMENT',InvestorEmail:investEmail_(inv.Email),InvestorMobile:String(inv.Mobile||''),StartDate:quote.startDate,MaturityDate:quote.maturityDate,RatePercent:quote.rate,CreatedAt:now,UpdatedAt:now,FailureReason:''});
