@@ -219,8 +219,10 @@ function investmentPaymentStatus_(input){
  return{requestId:requestId,status:String(request.Status||'PENDING_PAYMENT'),paymentId:String(request.PaymentID||''),amount:Number(request.Amount||0),failureReason:String(request.FailureReason||''),ledger:ledger};
 }
 
-function investmentRazorpayWebhook_(input){
- var expected=PropertiesService.getScriptProperties().getProperty('INVESTMENT_RAZORPAY_INTERNAL_SECRET');
+function investmentRazorpayWebhook_(input){return investmentRazorpayWebhookWithSecret_(input,'INVESTMENT_RAZORPAY_INTERNAL_SECRET');}
+function investmentRazorpayWebhookV2_(input){return investmentRazorpayWebhookWithSecret_(input,'INVESTMENT_RAZORPAY_INTERNAL_SECRET_V2');}
+function investmentRazorpayWebhookWithSecret_(input,secretProperty){
+ var expected=PropertiesService.getScriptProperties().getProperty(secretProperty);
  if(!expected||String(input.webhookSecret||'')!==expected)throw new Error('Invalid Investment webhook authorization.');
  var p=input.payment||{},event=String(input.event||'').toLowerCase(),eventId=String(input.eventId||''),paymentId=String(p.id||''),requestId=String((p.notes||{}).tc_investment_request_id||'');
  if(!eventId||!paymentId)throw new Error('Webhook event ID and payment ID are required.');
